@@ -6,36 +6,14 @@
    "name": "元大台灣50",
    "issuer": "元大",
    "region": "TW",
-   "url": "https://www.yuantaetfs.com/product/detail/0050/ratio",
-   "tabs": [
-    "持股權重",
-    "持股比重",
-    "投資組合",
-    "基金資產",
-    "持股明細",
-    "Combination",
-    "portfolio",
-    "申購買回清單",
-    "持股"
-   ]
+   "url": "https://www.yuantaetfs.com/product/detail/0050/ratio"
   },
   {
    "code": "0056",
    "name": "元大高股息",
    "issuer": "元大",
    "region": "TW",
-   "url": "https://www.yuantaetfs.com/product/detail/0056/ratio",
-   "tabs": [
-    "持股權重",
-    "持股比重",
-    "投資組合",
-    "基金資產",
-    "持股明細",
-    "Combination",
-    "portfolio",
-    "申購買回清單",
-    "持股"
-   ]
+   "url": "https://www.yuantaetfs.com/product/detail/0056/ratio"
   },
   {
    "code": "00878",
@@ -86,18 +64,7 @@
    "issuer": "元大",
    "region": "TW",
    "leverage": 2,
-   "proxy": "0050",
-   "tabs": [
-    "持股權重",
-    "持股比重",
-    "投資組合",
-    "基金資產",
-    "持股明細",
-    "Combination",
-    "portfolio",
-    "申購買回清單",
-    "持股"
-   ]
+   "proxy": "0050"
   },
   {
    "code": "00981A",
@@ -142,18 +109,7 @@
    "issuer": "中信",
    "region": "TW",
    "url": "https://www.ctbcinvestments.com.tw/Etf/00682450/Combination",
-   "active": true,
-   "tabs": [
-    "持股權重",
-    "持股比重",
-    "投資組合",
-    "基金資產",
-    "持股明細",
-    "Combination",
-    "portfolio",
-    "申購買回清單",
-    "持股"
-   ]
+   "active": true
   },
   {
    "code": "00918",
@@ -229,18 +185,7 @@
    "name": "元大台灣高息低波",
    "issuer": "元大",
    "region": "TW",
-   "url": "https://www.yuantaetfs.com/product/detail/00713/ratio",
-   "tabs": [
-    "持股權重",
-    "持股比重",
-    "投資組合",
-    "基金資產",
-    "持股明細",
-    "Combination",
-    "portfolio",
-    "申購買回清單",
-    "持股"
-   ]
+   "url": "https://www.yuantaetfs.com/product/detail/00713/ratio"
   },
   {
    "code": "00685L",
@@ -308,18 +253,7 @@
      "/Etf/(\\d+)(/[^/?#]*)?$",
      "/Etf/\\1/Combination"
     ]
-   },
-   "tabs": [
-    "持股權重",
-    "持股比重",
-    "投資組合",
-    "基金資產",
-    "持股明細",
-    "Combination",
-    "portfolio",
-    "申購買回清單",
-    "持股"
-   ]
+   }
   },
   {
    "code": "00991A",
@@ -345,18 +279,7 @@
    "name": "元大台灣價值高息",
    "issuer": "元大",
    "region": "TW",
-   "url": "https://www.yuantaetfs.com/product/detail/00940/ratio",
-   "tabs": [
-    "持股權重",
-    "持股比重",
-    "投資組合",
-    "基金資產",
-    "持股明細",
-    "Combination",
-    "portfolio",
-    "申購買回清單",
-    "持股"
-   ]
+   "url": "https://www.yuantaetfs.com/product/detail/00940/ratio"
   },
   {
    "code": "00692",
@@ -456,18 +379,7 @@
    "name": "元大臺灣ESG永續",
    "issuer": "元大",
    "region": "TW",
-   "url": "https://www.yuantaetfs.com/product/detail/00850/ratio",
-   "tabs": [
-    "持股權重",
-    "持股比重",
-    "投資組合",
-    "基金資產",
-    "持股明細",
-    "Combination",
-    "portfolio",
-    "申購買回清單",
-    "持股"
-   ]
+   "url": "https://www.yuantaetfs.com/product/detail/00850/ratio"
   },
   {
    "code": "00400A",
@@ -608,18 +520,7 @@
      "/Etf/(\\d+)(/[^/?#]*)?$",
      "/Etf/\\1/Combination"
     ]
-   },
-   "tabs": [
-    "持股權重",
-    "持股比重",
-    "投資組合",
-    "基金資產",
-    "持股明細",
-    "Combination",
-    "portfolio",
-    "申購買回清單",
-    "持股"
-   ]
+   }
   },
   {
    "code": "00915",
@@ -708,18 +609,7 @@
      "/Etf/(\\d+)(/[^/?#]*)?$",
      "/Etf/\\1/Combination"
     ]
-   },
-   "tabs": [
-    "持股權重",
-    "持股比重",
-    "投資組合",
-    "基金資產",
-    "持股明細",
-    "Combination",
-    "portfolio",
-    "申購買回清單",
-    "持股"
-   ]
+   }
   },
   {
    "code": "00961",
@@ -830,18 +720,7 @@
    "name": "元大S&P500",
    "issuer": "元大",
    "region": "US",
-   "url": "https://www.yuantaetfs.com/product/detail/00646/ratio",
-   "tabs": [
-    "持股權重",
-    "持股比重",
-    "投資組合",
-    "基金資產",
-    "持股明細",
-    "Combination",
-    "portfolio",
-    "申購買回清單",
-    "持股"
-   ]
+   "url": "https://www.yuantaetfs.com/product/detail/00646/ratio"
   },
   {
    "code": "00757",
