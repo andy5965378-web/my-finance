@@ -25,9 +25,23 @@ def num(s):
         return None
 
 
+def roc_date(s):
+    """民國日期 1151207 → 2026-12-07"""
+    s = str(s or "").strip()
+    try:
+        return dt.date(int(s[:-4]) + 1911, int(s[-4:-2]), int(s[-2:])).isoformat()
+    except ValueError:
+        return None
+
+
+TRADE_DATE = []
+
+
 def today_quotes():
     names, close, prev = {}, {}, {}
     for r in get("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"):
+        if not TRADE_DATE and roc_date(r.get("Date")):
+            TRADE_DATE.append(roc_date(r.get("Date")))
         c, cl, ch = r.get("Code"), num(r.get("ClosingPrice")), num(r.get("Change"))
         if c and cl:
             names[c], close[c] = r.get("Name", ""), cl
@@ -59,7 +73,7 @@ def twse_day(d):
 def main():
     names, close, prev = today_quotes()
     hist = json.loads(HIST.read_text(encoding="utf-8")) if HIST.exists() else {"days": [], "ys": None}
-    today = NOW.strftime("%Y-%m-%d")
+    today = TRADE_DATE[0] if TRADE_DATE else NOW.strftime("%Y-%m-%d")
 
     if not hist["days"]:  # 第一次：往前補 25 個交易日與去年底
         d, got = NOW.date() - dt.timedelta(days=1), []
@@ -92,13 +106,37 @@ def main():
     last = hist["days"][-1][1] if hist["days"] else {}
     if close and close != {k: last.get(k) for k in close}:
         hist["days"] = [x for x in hist["days"] if x[0] != today] + [[today, close]]
-    hist["days"] = hist["days"][-25:]
+    # 日期晚於實際交易日的紀錄是誤記（午夜後執行時把前一交易日記成當天），移除
+    hist["days"] = sorted(x for x in hist["days"] if x[0] <= today)[-25:]
     HIST.write_text(json.dumps(hist, separators=(",", ":")), encoding="utf-8")
 
     days = hist["days"]
     d20 = days[-21][1] if len(days) >= 21 else (days[0][1] if days else {})
     ysc = hist["ys"]["closes"] if hist.get("ys") else {}
-    p = {c: [names.get(c, ""), close[c], prev.get(c), d20.get(c), ysc.get(c)] for c in close}
+    i20 = max(0, len(days) - 21)
+
+    def split_factor(c):
+        """相鄰兩日價格變動超過 ±40%（台股漲跌幅上限 10%）視為分割／反分割，回傳調整倍數。"""
+        f, last = 1.0, None
+        for _, cl in days[i20:]:
+            v = cl.get(c)
+            if v and last:
+                r = v / last
+                if r < 0.6:
+                    f *= 1 / round(1 / r)
+                elif r > 1.7:
+                    f *= round(r)
+            last = v or last
+        return f
+
+    def adj(c, base):
+        if not base or not close.get(c):
+            return None
+        b = base * split_factor(c)
+        r = close[c] / b
+        return round(b, 4) if 0.4 <= r <= 3 else None  # 仍差太多：期間內有未偵測到的分割，不顯示
+
+    p = {c: [names.get(c, ""), close[c], prev.get(c), adj(c, d20.get(c)), adj(c, ysc.get(c))] for c in close}
     OUT.write_text(json.dumps({"updated": NOW.strftime("%Y-%m-%d %H:%M"), "date": days[-1][0] if days else today,
                                "p": p}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"收盤價 {len(p)} 檔，歷史 {len(days)} 天，去年底 {len(ysc)} 檔")
