@@ -46,8 +46,17 @@ def valid(h):
 
 
 # ---------- 1) JSON ----------
+DATE = re.compile(r"\d{2,4}[/-]\d{1,2}[/-]\d{1,2}")
+
+
+def good_names(vals):
+    vals = [str(v) for v in vals]
+    ok = [v for v in vals if re.search(r"[A-Za-z\u4e00-\u9fff]", v) and not DATE.search(v)]
+    return len(ok) >= 0.8 * len(vals) and len(set(ok)) >= 0.7 * len(vals)
+
+
 def from_json(blobs, region):
-    best = None
+    cands = []
 
     def walk(o):
         nonlocal best
@@ -67,13 +76,12 @@ def from_json(blobs, region):
                         wk = k
                     elif max(nums) > 1000 and sk is None:
                         sk = k
-                elif nk is None and all(isinstance(v, str) for v in vals):
+                elif nk is None and all(isinstance(v, str) for v in vals) and good_names(vals):
                     nk = k
             if ck and wk:
                 h = [{"c": code_of(x[ck], region), "n": str(x.get(nk) or "").strip(), "w": tonum(x[wk]),
                       "s": tonum(x.get(sk)) if sk else None} for x in o if code_of(x.get(ck), region)]
-                if valid(h) and (best is None or abs(sum(i["w"] for i in h) - 100) < abs(sum(i["w"] for i in best) - 100)):
-                    best = h
+                cands.append(h)
         if isinstance(o, dict):
             for v in o.values():
                 walk(v)
@@ -83,7 +91,7 @@ def from_json(blobs, region):
 
     for b in blobs:
         walk(b)
-    return best
+    return cands
 
 
 # ---------- 2) 畫面文字 ----------
@@ -110,17 +118,32 @@ def from_text(text, region):
         ints = [v for raw, v in nums if v and v > 100 and "." not in raw and "%" not in raw]
         out.append({"c": c, "n": name, "w": ws[-1], "s": ints[0] if ints else None})
         seen.add(c)
-    return out if valid(out) else None
+    return out
+
+
+def choose(cands, etf):
+    ok = []
+    for h in cands:
+        if not h:
+            continue
+        codes = [x["c"] for x in h if x["c"]]
+        ws = [x["w"] for x in h]
+        if (valid(h) and etf not in codes and len(set(codes)) >= 0.8 * len(h) and len(set(ws)) > 1
+                and not any(c.startswith("9999") for c in codes)):
+            ok.append(h)
+    ok.sort(key=lambda h: (-len(h), abs(sum(x["w"] for x in h) - 100)))
+    return ok[0] if ok else None
 
 
 def from_moneydj(text):
     rows = []
     for line in text.split("\n"):
         cells = [c.strip() for c in line.split("\t") if c.strip()]
-        if len(cells) >= 2 and NUM.match(cells[-1]) and not NUM.match(cells[0]):
-            w = tonum(cells[-1])
-            if w is not None and 0 < w <= 100:
-                rows.append({"c": None, "n": cells[0].replace("*", ""), "w": w, "s": None})
+        if len(cells) >= 2 and not NUM.match(cells[0]):
+            ws = [tonum(c) for c in cells[1:] if NUM.match(c) and ("." in c or "%" in c)]
+            ws = [w for w in ws if w is not None and 0 < w <= 100]
+            if ws:
+                rows.append({"c": None, "n": cells[0].replace("*", ""), "w": ws[0], "s": None})
     return rows if valid(rows) else None
 
 
@@ -180,7 +203,8 @@ async def scrape_one(ctx, e):
     for _ in range(5):
         if not await click_text(page, EXPAND):
             break
-    h = from_json(blobs, e["region"]) or from_text(await page.evaluate("document.body.innerText"), e["region"])
+    text = await page.evaluate("document.body.innerText")
+    h = choose(from_json(blobs, e["region"]) + [from_text(text, e["region"])], e["code"])
     await page.close()
     if not h:
         raise RuntimeError("頁面上找不到持股表")
@@ -230,7 +254,10 @@ async def main(only=None):
                 try:
                     url, h = await scrape_one(ctx, e)
                 except Exception as err1:
-                    url, h = await scrape_fallback(ctx, e)
+                    try:
+                        url, h = await scrape_fallback(ctx, e)
+                    except Exception as err2:
+                        raise RuntimeError(f"官方：{str(err1)[:90]}／備援：{str(err2)[:60]}")
                     src = "fallback"
                     report.append((e["code"], "備援", str(err1)[:80]))
                 prev = data["etfs"].get(e["code"], {})
