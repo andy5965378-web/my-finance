@@ -30,6 +30,9 @@ jobs:
         run: |
           pip install -r scraper/requirements.txt
           python -m playwright install --with-deps chromium
+      - name: 更新收盤價
+        continue-on-error: true
+        run: python scraper/prices.py
       - name: 抓取持股
         id: scrape
         continue-on-error: true

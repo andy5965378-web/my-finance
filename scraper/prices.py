@@ -1,0 +1,108 @@
+"""每日收盤價：證交所與櫃買中心公開資料 → data/prices.json
+
+prices.json 格式：{"updated", "date", "p": {代號: [名稱, 收盤, 昨收, 20個交易日前收盤, 去年底收盤]}}
+歷史收盤存在 data/price_hist.json（最近 25 個交易日＋去年底），用來算近 20 日與今年以來漲幅。
+"""
+import json, time, urllib.request, datetime as dt
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+HIST = ROOT / "data/price_hist.json"
+OUT = ROOT / "data/prices.json"
+NOW = dt.datetime.utcnow() + dt.timedelta(hours=8)
+UA = {"User-Agent": "Mozilla/5.0 (personal finance site; daily close)"}
+
+
+def get(url):
+    req = urllib.request.Request(url, headers=UA)
+    return json.loads(urllib.request.urlopen(req, timeout=60).read().decode("utf-8-sig"))
+
+
+def num(s):
+    try:
+        return float(str(s).replace(",", "").replace("+", "").strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def today_quotes():
+    names, close, prev = {}, {}, {}
+    for r in get("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"):
+        c, cl, ch = r.get("Code"), num(r.get("ClosingPrice")), num(r.get("Change"))
+        if c and cl:
+            names[c], close[c] = r.get("Name", ""), cl
+            if ch is not None:
+                prev[c] = round(cl - ch, 4)
+    try:
+        for r in get("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"):
+            c, cl, ch = r.get("SecuritiesCompanyCode"), num(r.get("Close")), num(r.get("Change"))
+            if c and cl and c not in close:
+                names[c], close[c] = r.get("CompanyName", ""), cl
+                if ch is not None:
+                    prev[c] = round(cl - ch, 4)
+    except Exception as e:
+        print("櫃買資料讀取失敗：", e)
+    return names, close, prev
+
+
+def twse_day(d):
+    """證交所某一天全部收盤價（用於第一次建立歷史）。"""
+    j = get(f"https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={d:%Y%m%d}&type=ALLBUT0999")
+    for t in j.get("tables", []) or []:
+        f = t.get("fields") or []
+        if "證券代號" in f and "收盤價" in f:
+            i, k = f.index("證券代號"), f.index("收盤價")
+            return {row[i]: num(row[k]) for row in t.get("data", []) if num(row[k])}
+    return {}
+
+
+def main():
+    names, close, prev = today_quotes()
+    hist = json.loads(HIST.read_text(encoding="utf-8")) if HIST.exists() else {"days": [], "ys": None}
+    today = NOW.strftime("%Y-%m-%d")
+
+    if not hist["days"]:  # 第一次：往前補 25 個交易日與去年底
+        d, got = NOW.date() - dt.timedelta(days=1), []
+        while len(got) < 25 and (NOW.date() - d).days < 50:
+            if d.weekday() < 5:
+                try:
+                    cl = twse_day(d)
+                    if cl:
+                        got.append([d.isoformat(), cl])
+                except Exception as e:
+                    print("補歷史失敗", d, e)
+                time.sleep(3)
+            d -= dt.timedelta(days=1)
+        hist["days"] = sorted(got)
+    if not hist.get("ys") or hist["ys"]["year"] != NOW.year:
+        ys = {}
+        for back in range(0, 10):
+            d = dt.date(NOW.year - 1, 12, 31) - dt.timedelta(days=back)
+            if d.weekday() < 5:
+                try:
+                    ys = twse_day(d)
+                except Exception as e:
+                    print("去年底收盤讀取失敗", d, e)
+                time.sleep(3)
+                if ys:
+                    break
+        hist["ys"] = {"year": NOW.year, "closes": ys}
+
+    # 今天的收盤加入歷史（休市日資料與前一天相同就不加）
+    last = hist["days"][-1][1] if hist["days"] else {}
+    if close and close != {k: last.get(k) for k in close}:
+        hist["days"] = [x for x in hist["days"] if x[0] != today] + [[today, close]]
+    hist["days"] = hist["days"][-25:]
+    HIST.write_text(json.dumps(hist, separators=(",", ":")), encoding="utf-8")
+
+    days = hist["days"]
+    d20 = days[-21][1] if len(days) >= 21 else (days[0][1] if days else {})
+    ysc = hist["ys"]["closes"] if hist.get("ys") else {}
+    p = {c: [names.get(c, ""), close[c], prev.get(c), d20.get(c), ysc.get(c)] for c in close}
+    OUT.write_text(json.dumps({"updated": NOW.strftime("%Y-%m-%d %H:%M"), "date": days[-1][0] if days else today,
+                               "p": p}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"收盤價 {len(p)} 檔，歷史 {len(days)} 天，去年底 {len(ysc)} 檔")
+
+
+if __name__ == "__main__":
+    main()
