@@ -178,10 +178,10 @@ async def click_text(page, words):
             if await loc.count():
                 await loc.first.click(timeout=3000)
                 try:
-                    await page.wait_for_load_state("networkidle", timeout=10000)
+                    await page.wait_for_load_state("networkidle", timeout=4000)
                 except Exception:
                     pass
-                await page.wait_for_timeout(1200)
+                await page.wait_for_timeout(700)
                 return True
         except Exception:
             continue
@@ -277,11 +277,17 @@ async def main(only=None):
     async with async_playwright() as p:
         br = await p.chromium.launch()
         ctx = await br.new_context(locale="zh-TW", user_agent="Mozilla/5.0 (etf-lookthrough bot; personal research)")
-        for e in CFG["etfs"]:
+        sem = asyncio.Semaphore(6)
+
+        async def run(e):
+            async with sem:
+                await asyncio.wait_for(one(e), timeout=180)
+
+        async def one(e):
             if only and e["code"] not in only:
-                continue
+                return
             if e.get("proxy"):
-                continue
+                return
             src = "official"
             try:
                 try:
@@ -311,6 +317,12 @@ async def main(only=None):
                 report.append((e["code"], "失敗", str(err)[:120]))
                 if e["code"] in data["etfs"]:
                     data["etfs"][e["code"]]["stale"] = True
+
+        todo = [e for e in CFG["etfs"] if not (only and e["code"] not in only) and not e.get("proxy")]
+        res = await asyncio.gather(*(run(e) for e in todo), return_exceptions=True)
+        for e, r in zip(todo, res):
+            if isinstance(r, Exception):
+                report.append((e["code"], "失敗", "逾時或錯誤：" + (str(r) or type(r).__name__)[:80]))
         await br.close()
     for e in CFG["etfs"]:  # 槓桿型以標的 ETF 權重估算
         base = data["etfs"].get(e.get("proxy", ""))

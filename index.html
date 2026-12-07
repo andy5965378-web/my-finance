@@ -473,7 +473,8 @@ function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'overview'
 addEventListener('hashchange',route);
 fillList();drawAll();render();route();
 fetch('data/etf.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.etfs)return;let n=0;
- for(const k in d.etfs){const x=d.etfs[k];if(!x.h||!x.h.length)continue;const w={};x.h.forEach(h=>{let key=(x.region==='US'?(h.c||h.n):(h.n||h.c)||'').replace(/\*/g,'').trim();if(key==='TSM')key='台積電';if(key)w[key]=(w[key]||0)+h.w});
+ const NB={},cjk=/[\u4e00-\u9fff]/;for(const k in d.etfs)(d.etfs[k].h||[]).forEach(h=>{if(!h.c||!h.n)return;const n=h.n.replace(/\*/g,'').trim();if(cjk.test(n)&&(!NB[h.c]||n.length<NB[h.c].length))NB[h.c]=n});
+ for(const k in d.etfs){const x=d.etfs[k];if(!x.h||!x.h.length)continue;const w={};x.h.forEach(h=>{let key=String((x.region==='US'?(h.c||h.n):(h.c?(CODE[h.c]||NB[h.c]||h.n):h.n))||'').replace(/\*/g,'').trim();if(key==='TSM')key='台積電';if(key)w[key]=(w[key]||0)+h.w});
   ETF[k]={name:x.name,freq:ETF[k]?ETF[k].freq:0,lev:x.lev||1,w,region:x.region||'TW',src:(x.src==='official'?'官網':'備援')+' '+x.date};n++}
  $('dataNote').textContent=`ETF 持股資料：${n} 檔，最後更新 ${d.updated}（官網為主，標示備援者來自第三方）。`;fillList();render()}).catch(()=>{});
 }
