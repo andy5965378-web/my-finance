@@ -42,7 +42,7 @@ def code_of(s, region):
 
 def valid(h):
     s = sum(x["w"] for x in h)
-    return len(h) >= 5 and 40 <= s <= 110
+    return len(h) >= 5 and 60 <= s <= 110
 
 
 # ---------- 1) JSON ----------
@@ -78,7 +78,7 @@ def from_json(blobs, region):
                 elif nk is None and all(isinstance(v, str) for v in vals) and good_names(vals):
                     nk = k
             if ck and wk:
-                h = [{"c": code_of(x[ck], region), "n": str(x.get(nk) or "").strip(), "w": tonum(x[wk]),
+                h = [{"c": code_of(x.get(ck), region), "n": str(x.get(nk) or "").strip(), "w": tonum(x.get(wk)) or 0,
                       "s": tonum(x.get(sk)) if sk else None} for x in o if code_of(x.get(ck), region)]
                 cands.append(h)
         if isinstance(o, dict):
@@ -96,11 +96,14 @@ def from_json(blobs, region):
 # ---------- 2) 畫面文字 ----------
 def from_text(text, region):
     toks = [t.strip() for t in re.split(r"[\n\t]+", text) if t.strip()]
-    out, seen = [], set()
+    segs, out, seen = [], [], set()
     for i, t in enumerate(toks):
         c = code_of(t, region)
-        if not c or c in seen:
+        if not c or i + 1 >= len(toks) or NUM.match(toks[i + 1]):  # 代號後面必須接名稱
             continue
+        if c in seen:  # 同一代號再出現，代表是另一張表
+            segs.append(out)
+            out, seen = [], set()
         name, nums = "", []
         for u in toks[i + 1:i + 7]:
             if code_of(u, region) and nums:
@@ -117,7 +120,8 @@ def from_text(text, region):
         ints = [v for raw, v in nums if v and v > 100 and "." not in raw and "%" not in raw]
         out.append({"c": c, "n": name, "w": ws[-1], "s": ints[0] if ints else None})
         seen.add(c)
-    return out
+    segs.append(out)
+    return segs
 
 
 def choose(cands, etf):
@@ -158,19 +162,26 @@ async def open_page(ctx, url, blobs):
             pass
 
     page.on("response", lambda r: asyncio.ensure_future(on_resp(r)))
-    await page.goto(url, wait_until="networkidle", timeout=60000)
-    await page.wait_for_timeout(1500)
+    await page.goto(url, wait_until="domcontentloaded", timeout=60000)
+    try:
+        await page.wait_for_load_state("networkidle", timeout=20000)
+    except Exception:
+        pass
+    await page.wait_for_timeout(2500)
     return page
 
 
 async def click_text(page, words):
     for w in words:
-        loc = page.get_by_text(w, exact=False)
+        loc = page.locator(f"text={w} >> visible=true")
         try:
             if await loc.count():
                 await loc.first.click(timeout=3000)
-                await page.wait_for_load_state("networkidle", timeout=15000)
-                await page.wait_for_timeout(800)
+                try:
+                    await page.wait_for_load_state("networkidle", timeout=10000)
+                except Exception:
+                    pass
+                await page.wait_for_timeout(1200)
                 return True
         except Exception:
             continue
@@ -179,10 +190,21 @@ async def click_text(page, words):
 
 async def discover(ctx, e):
     d = e["discover"]
-    page = await ctx.new_page()
-    await page.goto(d["list"], wait_until="networkidle", timeout=60000)
-    href = await page.evaluate("""code=>{for(const a of document.querySelectorAll('a[href]')){
-        if((a.textContent||'').includes(code))return a.href}return null}""", e["code"])
+    blobs = []
+    page = await open_page(ctx, d["list"], blobs)
+    href = await page.evaluate("""code=>{const ok=h=>h&&!h.startsWith('javascript')&&!h.toLowerCase().includes('.pdf');
+        for(const a of document.querySelectorAll('a[href]')){if((a.textContent||'').includes(code)&&ok(a.href))return a.href}
+        for(const el of document.querySelectorAll('*')){if(el.children.length===0&&(el.textContent||'').trim().startsWith(code)){
+          const a=el.closest('a[href]')||el.parentElement?.closest('*')?.querySelector('a[href]');if(a&&ok(a.href))return a.href}}
+        return null}""", e["code"])
+    if not href:
+        try:
+            await page.locator(f"text={e['code']} >> visible=true").first.click(timeout=5000)
+            await page.wait_for_timeout(3000)
+            if page.url != d["list"]:
+                href = page.url
+        except Exception:
+            pass
     await page.close()
     if not href:
         raise RuntimeError("清單頁找不到 " + e["code"])
@@ -197,13 +219,20 @@ async def scrape_one(ctx, e):
         raise RuntimeError(e.get("todo", "沒有網址"))
     blobs = []
     page = await open_page(ctx, url, blobs)
-    if e.get("tabs"):
-        await click_text(page, e["tabs"])
-    for _ in range(5):
-        if not await click_text(page, EXPAND):
-            break
-    text = await page.evaluate("document.body.innerText")
-    h = choose(from_json(blobs, e["region"]) + [from_text(text, e["region"])], e["code"])
+    cands = []
+
+    async def collect():
+        for _ in range(5):
+            if not await click_text(page, EXPAND):
+                break
+        cands.extend(from_json(blobs, e["region"]))
+        cands.extend(from_text(await page.evaluate("document.body.innerText"), e["region"]))
+
+    await collect()
+    for t in e.get("tabs", []):
+        if await click_text(page, [t]):
+            await collect()
+    h = choose(cands, e["code"])
     await page.close()
     if not h:
         raise RuntimeError("頁面上找不到持股表")
@@ -213,7 +242,7 @@ async def scrape_one(ctx, e):
 async def scrape_fallback(ctx, e):
     url = CFG["fallback"].format(code=e["code"])
     page = await ctx.new_page()
-    await page.goto(url, wait_until="domcontentloaded", timeout=60000)
+    await page.goto(url, wait_until="domcontentloaded", timeout=25000)
     text = await page.evaluate("""()=>[...document.querySelectorAll('tr')].map(r=>[...r.cells].map(c=>c.innerText.trim()).join('\\t')).join('\\n')""")
     await page.close()
     h = from_moneydj(text)
@@ -242,11 +271,16 @@ async def main(only=None):
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {"etfs": {}}
     data = {"updated": TODAY.strftime("%Y-%m-%d %H:%M"), "etfs": dict(old.get("etfs", {}))}
     report = []
+    for k, v in list(data["etfs"].items()):  # 清掉不合格的舊資料
+        if not choose([v.get("h")], k):
+            del data["etfs"][k]
     async with async_playwright() as p:
         br = await p.chromium.launch()
         ctx = await br.new_context(locale="zh-TW", user_agent="Mozilla/5.0 (etf-lookthrough bot; personal research)")
         for e in CFG["etfs"]:
             if only and e["code"] not in only:
+                continue
+            if e.get("proxy"):
                 continue
             src = "official"
             try:
@@ -278,6 +312,12 @@ async def main(only=None):
                 if e["code"] in data["etfs"]:
                     data["etfs"][e["code"]]["stale"] = True
         await br.close()
+    for e in CFG["etfs"]:  # 槓桿型以標的 ETF 權重估算
+        base = data["etfs"].get(e.get("proxy", ""))
+        if base:
+            data["etfs"][e["code"]] = {"name": e["name"], "region": e["region"], "lev": e.get("leverage", 2),
+                                       "date": base["date"], "src": "proxy", "proxy": e["proxy"], "h": base["h"]}
+            report.append((e["code"], "成功", f"以 {e['proxy']} 權重 × {e.get('leverage', 2)} 估算"))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     lines = ["| ETF | 結果 | 說明 |", "|---|---|---|"] + [f"| {a} | {b} | {c} |" for a, b, c in report]
