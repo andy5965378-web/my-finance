@@ -124,17 +124,37 @@ def from_text(text, region):
     return segs
 
 
+def from_names(text):
+    """只有「名稱 + 權重%」的清單（國泰網頁）；中間被其他文字隔開就視為另一張表。"""
+    toks = [t.strip() for t in re.split(r"[\n\t]+", text) if t.strip()]
+    segs, out, i = [], [], 0
+    while i < len(toks) - 1:
+        n, w = toks[i], toks[i + 1]
+        if re.fullmatch(r"\d+(?:\.\d+)?%", w) and not NUM.match(n) and re.search(r"[A-Za-z\u4e00-\u9fff]", n) and len(n) <= 40:
+            out.append({"c": None, "n": n.replace("*", ""), "w": tonum(w), "s": None})
+            i += 2
+            continue
+        if out:
+            segs.append(out)
+            out = []
+        i += 1
+    if out:
+        segs.append(out)
+    return segs
+
+
 def choose(cands, etf):
     ok = []
     for h in cands:
         if not h:
             continue
         codes = [x["c"] for x in h if x["c"]]
+        keys = [x["c"] or x["n"] for x in h]
         ws = [x["w"] for x in h]
-        if (valid(h) and etf not in codes and len(set(codes)) >= 0.8 * len(h) and len(set(ws)) > 1
+        if (valid(h) and etf not in codes and len(set(keys)) >= 0.8 * len(h) and len(set(ws)) > 1
                 and not any(c.startswith("9999") for c in codes)):
             ok.append(h)
-    ok.sort(key=lambda h: (-len(h), abs(sum(x["w"] for x in h) - 100)))
+    ok.sort(key=lambda h: (-len(h), -sum(1 for x in h if x["c"]), abs(sum(x["w"] for x in h) - 100)))
     return ok[0] if ok else None
 
 
@@ -246,6 +266,8 @@ async def scrape_one(ctx, e):
         raise RuntimeError(e.get("todo", "沒有網址"))
     blobs = []
     page = await open_page(ctx, url, blobs)
+    if e.get("wait"):
+        await page.wait_for_timeout(e["wait"])
     cands = []
 
     async def collect():
@@ -253,7 +275,10 @@ async def scrape_one(ctx, e):
             if not await click_text(page, EXPAND):
                 break
         cands.extend(from_json(blobs, e["region"]))
-        cands.extend(from_text(await page.evaluate("document.body.innerText"), e["region"]))
+        text = await page.evaluate("document.body.innerText")
+        cands.extend(from_text(text, e["region"]))
+        if e.get("names"):
+            cands.extend(from_names(text))
 
     await collect()
     for t in e.get("tabs", []):

@@ -21,18 +21,10 @@
    "issuer": "國泰",
    "region": "TW",
    "url": "https://www.cathaysite.com.tw/fund-details/ECN?tab=portfolio",
-   "tabs": [
-    "持股權重",
-    "持股比重",
-    "投資組合",
-    "基金資產",
-    "持股明細",
-    "Combination",
-    "portfolio",
-    "申購買回清單",
-    "持股"
-   ],
-   "cathay": "CN"
+   "tabs": [],
+   "cathay": "CN",
+   "names": true,
+   "wait": 7000
   },
   {
    "code": "00919",
@@ -150,18 +142,10 @@
    "issuer": "國泰",
    "region": "TW",
    "url": "https://www.cathaysite.com.tw/fund-details/ECR?tab=portfolio",
-   "tabs": [
-    "持股權重",
-    "持股比重",
-    "投資組合",
-    "基金資產",
-    "持股明細",
-    "Combination",
-    "portfolio",
-    "申購買回清單",
-    "持股"
-   ],
-   "cathay": "CR"
+   "tabs": [],
+   "cathay": "CR",
+   "names": true,
+   "wait": 7000
   },
   {
    "code": "00403A",
@@ -214,18 +198,10 @@
    "issuer": "國泰",
    "region": "TW",
    "url": "https://www.cathaysite.com.tw/fund-details/EDO?tab=portfolio",
-   "tabs": [
-    "持股權重",
-    "持股比重",
-    "投資組合",
-    "基金資產",
-    "持股明細",
-    "Combination",
-    "portfolio",
-    "申購買回清單",
-    "持股"
-   ],
-   "cathay": "DO"
+   "tabs": [],
+   "cathay": "DO",
+   "names": true,
+   "wait": 7000
   },
   {
    "code": "00927",
@@ -390,19 +366,11 @@
    "issuer": "國泰",
    "region": "TW",
    "active": true,
-   "tabs": [
-    "持股權重",
-    "持股比重",
-    "投資組合",
-    "基金資產",
-    "持股明細",
-    "Combination",
-    "portfolio",
-    "申購買回清單",
-    "持股"
-   ],
+   "tabs": [],
    "cathay": "EA",
-   "url": "https://www.cathaysite.com.tw/fund-details/EEA?tab=portfolio"
+   "url": "https://www.cathaysite.com.tw/fund-details/EEA?tab=portfolio",
+   "names": true,
+   "wait": 7000
   },
   {
    "code": "00675L",
@@ -702,19 +670,11 @@
    "name": "國泰費城半導體",
    "issuer": "國泰",
    "region": "US",
-   "tabs": [
-    "持股權重",
-    "持股比重",
-    "投資組合",
-    "基金資產",
-    "持股明細",
-    "Combination",
-    "portfolio",
-    "申購買回清單",
-    "持股"
-   ],
+   "tabs": [],
    "cathay": "BO",
-   "url": "https://www.cathaysite.com.tw/fund-details/EBO?tab=portfolio"
+   "url": "https://www.cathaysite.com.tw/fund-details/EBO?tab=portfolio",
+   "names": true,
+   "wait": 7000
   },
   {
    "code": "00646",
