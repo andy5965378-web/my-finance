@@ -31,7 +31,8 @@
     "portfolio",
     "申購買回清單",
     "持股"
-   ]
+   ],
+   "cathay": "CN"
   },
   {
    "code": "00919",
@@ -159,7 +160,8 @@
     "portfolio",
     "申購買回清單",
     "持股"
-   ]
+   ],
+   "cathay": "CR"
   },
   {
    "code": "00403A",
@@ -222,7 +224,8 @@
     "portfolio",
     "申購買回清單",
     "持股"
-   ]
+   ],
+   "cathay": "DO"
   },
   {
    "code": "00927",
@@ -386,9 +389,6 @@
    "name": "主動國泰動能高息",
    "issuer": "國泰",
    "region": "TW",
-   "discover": {
-    "list": "https://www.cathaysite.com.tw/ETF/product"
-   },
    "active": true,
    "tabs": [
     "持股權重",
@@ -400,7 +400,9 @@
     "portfolio",
     "申購買回清單",
     "持股"
-   ]
+   ],
+   "cathay": "EA",
+   "url": "https://www.cathaysite.com.tw/fund-details/EEA?tab=portfolio"
   },
   {
    "code": "00675L",
@@ -700,9 +702,6 @@
    "name": "國泰費城半導體",
    "issuer": "國泰",
    "region": "US",
-   "discover": {
-    "list": "https://www.cathaysite.com.tw/ETF/product"
-   },
    "tabs": [
     "持股權重",
     "持股比重",
@@ -713,7 +712,9 @@
     "portfolio",
     "申購買回清單",
     "持股"
-   ]
+   ],
+   "cathay": "BO",
+   "url": "https://www.cathaysite.com.tw/fund-details/EBO?tab=portfolio"
   },
   {
    "code": "00646",

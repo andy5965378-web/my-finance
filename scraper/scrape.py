@@ -213,7 +213,34 @@ async def discover(ctx, e):
     return href
 
 
+async def cathay_excel(ctx, e):
+    """國泰投信提供持股權重 Excel 下載；往前找最近 7 天有資料的那一天。"""
+    import io, openpyxl
+    for back in range(8):
+        d = (TODAY - dt.timedelta(days=back)).strftime("%Y/%m/%d")
+        url = f"https://cwapi.cathaysite.com.tw/api/ETF/DownloadETFWeightExcel?FundCode={e['cathay']}&SearchDate={d}"
+        try:
+            r = await ctx.request.get(url, timeout=30000)
+            if not r.ok:
+                continue
+            wb = openpyxl.load_workbook(io.BytesIO(await r.body()), read_only=True, data_only=True)
+        except Exception:
+            continue
+        toks = []
+        for ws in wb.worksheets:
+            for row in ws.iter_rows(values_only=True):
+                toks += [str(v).strip() for v in row if v not in (None, "")]
+        h = choose(from_text("\n".join(toks), e["region"]), e["code"])
+        if h:
+            return url, h
+    return None
+
+
 async def scrape_one(ctx, e):
+    if e.get("cathay"):
+        got = await cathay_excel(ctx, e)
+        if got:
+            return got
     url = e.get("url") or (await discover(ctx, e) if e.get("discover") else None)
     if not url:
         raise RuntimeError(e.get("todo", "沒有網址"))
