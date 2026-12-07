@@ -60,7 +60,7 @@ nav.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--acc)}
   <div id="bk"><textarea id="bkText" rows="4" placeholder="把備份文字貼在這裡"></textarea><div class="tools"><button class="pri" id="bkGo">還原</button><span class="tag" id="bkMsg"></span></div></div>
   <p class="tag" id="demoTag">目前顯示的是範例家庭（所有數字都是示意），換成你自己的資料即可。</p>
   <nav class="tabs" aria-label="分頁">
-    <a href="#overview">總覽</a><a href="#cashflow">收支</a><a href="#debt">資產與貸款</a><a href="#pledge">質押與融資</a><a href="#invest">投資穿透</a>
+    <a href="#overview">總覽</a><a href="#cashflow">收支</a><a href="#debt">資產與貸款</a><a href="#pledge">質押與融資</a><a href="#invest">庫存股</a>
   </nav>
 </div></header>
 
@@ -192,51 +192,82 @@ details{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;alig
 .cmp .row{display:grid;grid-template-columns:6.5em minmax(0,1fr) 8em;gap:10px;align-items:center}
 .cmp .row .bar{height:22px;border-radius:4px;background:var(--s0)}.cmp .row.win .bar{background:var(--good)}.cmp .row .v{text-align:right}
 .buy{color:var(--good)}.sell{color:var(--acc)}
-#tHold td:first-child{min-width:120px}#tHold td input{min-width:70px}
 #tLoan select,#tPl select,#tHold select{min-width:92px}#tLoan td:nth-child(3) input{min-width:110px}
 </style>
 <section class="view band" id="v-invest"><div class="wrap">
-  <h2>投資穿透</h2>
-  <p class="sub">輸入 ETF 與個股的市值。被拿去質押的持股，在「質押帳戶」欄選擇對應帳戶。ETF 持股資料每個交易日自動更新（資料日期見頁尾）；清單外的 ETF 可在頁尾自行貼上。</p>
-  <div class="scroll"><table class="stack" id="tHold"></table></div>
-  <datalist id="syms"></datalist>
-  <button class="add" data-add="rows">＋ 新增持股</button>
-  <p class="warnbox tag" id="iWarn"></p>
-
-  <h3>地區曝險</h3><div class="stackbar" id="regBar"></div><div class="leg" id="regLeg"></div>
-  <h3 id="expTitle">穿透後的個股曝險</h3>
-  <div class="legend" id="legend"></div>
-  <div class="bars" id="bars"></div>
-  <details><summary>看全部穿透明細（表格）</summary><div class="scroll"><table class="stack" id="allTbl"></table></div></details>
-
-  <h3>ETF 之間的重疊程度</h3>
-  <p class="tag">兩檔 ETF 在同一檔股票上取較小的權重再加總；括號內是重複的成分股檔數。</p>
-  <div class="scroll"><table class="mx" id="mx"></table></div>
-  <p class="tag" id="mxNote"></p>
-
-  <h3>股利、所得稅與健保補充保費</h3>
-  <div class="inl"><div><label class="lab" for="iNet">綜合所得淨額（不含股利）</label><input id="iNet" data-k="income" inputmode="numeric" class="num"></div></div>
-  <div class="kv" style="max-width:640px">
-    <div><b class="num" id="dTotal">–</b><span>預估年配息（元）</span></div>
-    <div><b class="num" id="d54">–</b><span>其中股利所得 54C（元）</span></div>
-    <div><b class="num" id="nhi">–</b><span>一年補充保費（元）</span></div>
-    <div><b class="num" id="nhiN">–</b><span>會被扣補充保費的標的</span></div>
+  <style>
+  .up{color:light-dark(#d92b2b,#ff6b6b)}.dn{color:light-dark(#11894a,#3ccf7e)}
+  .pf-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+  .pf-tools{display:flex;flex-wrap:wrap;gap:8px}.pf-tools button{min-height:40px;font-size:15px}
+  .qs{font-size:14px;color:var(--mute)}.qs b{font-weight:500}.qs .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--s0);margin-right:6px;vertical-align:1px}
+  .qs.live .dot{background:#d92b2b;animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.3}}
+  .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:var(--card);border-radius:12px;margin:14px 0;padding:14px 4px}
+  .sum>div{padding:0 14px;border-left:1px solid var(--line)}.sum>div:first-child{border-left:0}
+  .sum span{display:block;font-size:14px;color:var(--mute)}.sum b{display:block;font-size:clamp(22px,4.4vw,34px);font-weight:700;line-height:1.15;margin:2px 0}
+  .sum small{font-size:14px}
+  .seg{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:10px;width:max-content;max-width:100%}
+  .seg button{border:0;min-height:38px;border-radius:8px;font-size:15px;padding:0 14px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+  .pf{border-collapse:separate;border-spacing:0;margin-top:10px}
+  .pf th{font-size:13px;text-align:right;white-space:nowrap;background:var(--bg)}.pf th:first-child{text-align:left}
+  .pf td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding:10px 8px}
+  .pf td:first-child,.pf th:first-child{position:sticky;left:0;background:var(--bg);text-align:left;z-index:1;white-space:normal;min-width:7.5em;max-width:10em}
+  .pf td:first-child b{display:block;font-weight:500;line-height:1.25}.pf td:first-child small{color:var(--mute)}
+  .pf td .l1{display:block;font-size:17px}.pf td .l2{display:block;font-size:13px}
+  .pf td .l2.m{color:var(--mute)}
+  .fl{animation:fl 0.9s ease-out}@keyframes fl{0%{background:color-mix(in oklab,currentColor 22%,transparent)}100%{background:transparent}}
+  @media(max-width:899px){.pf [data-g]:not(.show){display:none}}
+  @media(min-width:900px){.seg{display:none}}
+  @media(max-width:600px){.sum{padding:12px 0}.sum>div{padding:0 10px}.sum b{font-size:19px}.sum span,.sum small{font-size:12.5px}.pf td{padding:9px 6px}.pf td .l1{font-size:16px}}
+  #edit{display:none;margin-top:16px;background:var(--card);border-radius:10px;padding:14px}
+  #tHold td input{min-width:84px}#tHold td:first-child input{min-width:110px}#tHold select{min-width:100px}
+  </style>
+  <div class="pf-head">
+    <h2>我的庫存股</h2>
+    <div class="pf-tools"><button id="bEdit" aria-expanded="false">編輯持股</button><button id="bLive">即時報價設定</button></div>
   </div>
-  <div class="cmp" id="cmp"></div><p id="verdict"></p><p id="amt"></p>
-  <div class="scroll"><table class="stack" id="nhiTbl"></table></div>
-  <p class="tag">國外 ETF（如 00662、00830）的配息屬海外所得，不扣補充保費；全年海外所得達 100 萬元才計入最低稅負，基本所得額超過 750 萬元的部分課 20%。稅額用 115 年度課稅級距（61 萬以下 5%、138 萬以下 12%、277 萬以下 20%、519 萬以下 30%、以上 40%）簡化試算；合併計稅股利可抵減 8.5%、每戶上限 8 萬元，分開計稅 28%。補充保費：單次股利 54C 達 2 萬元全額扣 2.11%。</p>
+  <div class="qs" id="qs"><span class="dot"></span><span id="qsText">報價載入中…</span></div>
 
-  <h3>再平衡</h3>
-  <div class="inl"><div><label class="lab" for="iCashIn">這次要新投入的資金</label><input id="iCashIn" data-k="newCash" inputmode="numeric" class="num"></div></div>
-  <div class="scroll" style="margin-top:10px"><table class="stack" id="rbTbl"></table></div>
-  <p class="tag" id="rbNote"></p>
+  <div id="edit">
+    <p class="tag" style="margin-top:0">填代號（例如 0050、2330）、股數與平均成本。有拿去質押的，選擇對應的質押帳戶；「已領現金股利」是累計收到的股利，可不填。</p>
+    <div class="scroll"><table class="stack" id="tHold"></table></div>
+    <datalist id="syms"></datalist>
+    <button class="add" data-add="rows">＋ 新增持股</button>
+  </div>
+  <div id="liveBox" style="display:none;margin-top:16px;background:var(--card);border-radius:10px;padding:14px;max-width:720px">
+    <label class="lab" for="wUrl">即時報價轉接網址（Cloudflare Worker）</label>
+    <input id="wUrl" placeholder="https://xxxx.workers.dev" autocomplete="off">
+    <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="liveOn"> 交易時間（週一至週五 9:00–13:30）每 5 秒更新一次</label>
+    <p class="tag">沒有設定時，網站使用每個交易日收盤後自動更新的收盤價。即時報價僅供個人查看。</p>
+  </div>
 
-  <details><summary>加入其他 ETF（貼上持股權重）</summary>
-    <div style="display:grid;gap:10px;max-width:520px">
-      <label class="lab" for="cCode">代號與名稱，例如：00692 富邦公司治理</label><input id="cCode">
-      <label class="lab" for="cBody">每行一檔：股票名稱 權重%</label><textarea id="cBody" rows="7"></textarea>
-      <div><button class="pri" id="cSave">儲存這檔 ETF</button> <span class="tag" id="cMsg"></span></div>
-    </div>
+  <div class="sum" aria-live="polite">
+    <div><span>今日損益</span><b class="num" id="kT">–</b><small class="num" id="kTP"></small></div>
+    <div><span>累積損益</span><b class="num" id="kP">–</b><small class="num" id="kPP"></small></div>
+    <div><span>股票市值</span><b class="num" id="kM">–</b><small class="num tag" id="kC"></small></div>
+  </div>
+  <p class="tag" style="margin:-6px 0 10px">損益已扣預估賣出手續費（0.1425%）與證交稅（ETF 0.1%、股票 0.3%）。</p>
+  <div class="seg" role="group" aria-label="欄位">
+    <button data-seg="pl" aria-pressed="true">損益</button><button data-seg="cost" aria-pressed="false">成本・市值</button><button data-seg="perf" aria-pressed="false">績效・股利</button>
+  </div>
+  <div class="scroll"><table class="pf" id="pf"></table></div>
+  <p class="tag" id="iWarn"></p>
+
+  <details id="lt"><summary>進階：ETF 穿透分析（實際持有哪些股票、ETF 重疊程度）</summary>
+    <h3>地區曝險</h3><div class="stackbar" id="regBar"></div><div class="leg" id="regLeg"></div>
+    <h3 id="expTitle">穿透後的個股曝險</h3>
+    <div class="legend" id="legend"></div>
+    <div class="bars" id="bars"></div>
+    <details><summary>看全部穿透明細（表格）</summary><div class="scroll"><table class="stack" id="allTbl"></table></div></details>
+    <h3>ETF 之間的重疊程度</h3>
+    <div class="scroll"><table class="mx" id="mx"></table></div>
+    <p class="tag" id="mxNote"></p>
+    <details><summary>加入其他 ETF（貼上持股權重）</summary>
+      <div style="display:grid;gap:10px;max-width:520px">
+        <label class="lab" for="cCode">代號與名稱，例如：00692 富邦公司治理</label><input id="cCode">
+        <label class="lab" for="cBody">每行一檔：股票名稱 權重%</label><textarea id="cBody" rows="7"></textarea>
+        <div><button class="pri" id="cSave">儲存這檔 ETF</button> <span class="tag" id="cMsg"></span></div>
+      </div>
+    </details>
   </details>
 </div></section>
 </main>
@@ -286,11 +317,11 @@ const DEMO={salary:110000,bonus:240000,otherInc:0,cash:600000,income:900000,newC
  assets:[{name:"自住房屋（市價估計）",amt:15000000}],
  loans:[{type:"房貸",name:"自住房貸",bal:9000000,rate:2.2,months:336,grace:0,method:"本息",inv:false},{type:"信貸",name:"信貸",bal:500000,rate:3.5,months:60,grace:0,method:"本息",inv:true}],
  pledges:[{name:"券商不限用途",type:"不限用途",loan:600000,rate:2.8,thr:130}],
- rows:[{sym:"0050",mv:1200000,tgt:40,yld:2.5,freq:2,c54:100,pl:0},{sym:"00878",mv:400000,tgt:15,yld:6,freq:4,c54:100,pl:-1},{sym:"00631L",mv:300000,tgt:15,yld:0,freq:0,c54:100,pl:-1},{sym:"2330",mv:300000,tgt:15,yld:1.2,freq:4,c54:100,pl:0},{sym:"00662",mv:400000,tgt:15,yld:0,freq:0,c54:0,pl:-1}]};
-const BLANK={salary:0,bonus:0,otherInc:0,cash:0,income:0,newCash:0,demo:false,expenses:[],assets:[],loans:[],pledges:[],rows:[]};
+ rows:[{sym:"0050",sh:20000,avg:60,div:12000,pl:0},{sym:"00878",sh:15000,avg:25,div:18000,pl:-1},{sym:"00631L",sh:10000,avg:30,div:0,pl:-1},{sym:"2330",sh:300,avg:1000,div:3600,pl:0},{sym:"00662",sh:18000,avg:21,div:0,pl:-1}]};
+const BLANK={salary:0,bonus:0,otherInc:0,cash:0,demo:false,expenses:[],assets:[],loans:[],pledges:[],rows:[],liveUrl:'',live:false};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=clone(DEMO);
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.rows)S={...clone(BLANK),...s};custom=JSON.parse(localStorage.getItem(KEY+'.c')||'{}')}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.rows){S={...clone(BLANK),...s};S.rows=S.rows.map(r=>r.sh!=null?r:{sym:r.sym,sh:0,avg:0,div:0,pl:r.pl??-1,mv:r.mv||0})}custom=JSON.parse(localStorage.getItem(KEY+'.c')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'.c',JSON.stringify(custom))}catch(e){}};
 const allEtf=()=>({...ETF,...custom});
 const resolve=sym=>{const s=String(sym||'').trim().replace(/\*/g,'');const E=allEtf();const up=s.toUpperCase();
@@ -307,7 +338,7 @@ const TABLES={
  assets:{el:'tAst',cols:[['name','資產名稱','text'],['amt','目前價值','num']],blank:{name:'',amt:0}},
  loans:{el:'tLoan',cols:[['type','類型','sel',['房貸','信貸','車貸','信用卡分期','其他']],['name','名稱','text'],['bal','剩餘本金','num'],['rate','年利率 %','num'],['months','剩餘期數(月)','num'],['grace','寬限期剩餘(月)','num'],['method','還款方式','sel',['本息','本金']],['inv','用於投資','chk']],blank:{type:'信貸',name:'',bal:0,rate:0,months:0,grace:0,method:'本息',inv:false}},
  pledges:{el:'tPl',cols:[['name','帳戶名稱','text'],['type','類型','sel',['不限用途','銀行質押','融資']],['loan','借款金額','num'],['rate','年利率 %','num'],['thr','追繳線 %','num']],blank:{name:'',type:'不限用途',loan:0,rate:0,thr:130}},
- rows:{el:'tHold',cols:[['sym','標的（代號或名稱）','list'],['mv','持有市值','num'],['tgt','目標比例 %','num'],['yld','預估殖利率 %','num'],['freq','年配息次數','num'],['c54','股利所得(54C) %','num'],['pl','質押帳戶','pl']],blank:{sym:'',mv:0,tgt:0,yld:0,freq:0,c54:100,pl:-1}}
+ rows:{el:'tHold',cols:[['sym','代號','list'],['sh','股數','num'],['avg','平均成本','num'],['div','已領現金股利','num'],['pl','質押帳戶','pl']],blank:{sym:'',sh:0,avg:0,div:0,pl:-1}}
 };
 const cell=(key,i,[f,label,type,opts],r)=>{const v=r[f];const a=`data-t="${key}" data-i="${i}" data-f="${f}" aria-label="${esc(label)}"`;
  if(type==='sel')return `<select ${a}>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
@@ -317,7 +348,7 @@ const cell=(key,i,[f,label,type,opts],r)=>{const v=r[f];const a=`data-t="${key}"
  if(type==='num')return `<input class="num" inputmode="decimal" ${a} value="${v?(Math.abs(v)>=1000?fmt(v):v):''}" style="text-align:right">`;
  return `<input ${a} value="${esc(v)}">`};
 function drawTable(key){const T=TABLES[key];$(T.el).innerHTML=`<thead><tr>${T.cols.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${S[key].map((r,i)=>`<tr>${T.cols.map(c=>`<td>${cell(key,i,c,r)}</td>`).join('')}<td><button class="x" data-del="${key}" data-i="${i}" aria-label="刪除">✕</button></td></tr>`).join('')||`<tr><td colspan="${T.cols.length+1}" class="tag">尚無資料</td></tr>`}</tbody>`}
-const drawAll=()=>{Object.keys(TABLES).forEach(drawTable);['iSal','iBonus','iOther','iCash','iNet','iCashIn'].forEach(id=>{const k=$(id).dataset.k;$(id).value=S[k]?fmt(S[k]):''});$('demoTag').style.display=S.demo?'':'none'};
+const drawAll=()=>{Object.keys(TABLES).forEach(drawTable);['iSal','iBonus','iOther','iCash'].forEach(id=>{const k=$(id).dataset.k;$(id).value=S[k]?fmt(S[k]):''});$('demoTag').style.display=S.demo?'':'none'};
 
 /* ---------- finance math ---------- */
 const pmt=(P,r,n)=>{if(n<=0)return 0;const i=r/1200;return i?P*i/(1-Math.pow(1+i,-n)):P/n};
@@ -331,17 +362,14 @@ const BR=[[610000,.05],[1380000,.12],[2770000,.20],[5190000,.30],[Infinity,.40]]
 const tax=x=>{let t=0,p=0;for(const[cap,r]of BR){if(x<=p)break;t+=(Math.min(x,cap)-p)*r;p=cap}return t};
 
 function compute(){
- const rows=S.rows.map(r=>({...r,res:resolve(r.sym),mv:num(r.mv)})).filter(r=>r.res&&r.mv>0);
+ const rows=S.rows.map(r=>{const q=quote(r.sym),sh=num(r.sh),avg=num(r.avg);const price=q.price??(avg||null);const mv=sh>0&&price?sh*price:num(r.mv);return{...r,res:resolve(r.sym),q,sh,avg,price,mv}}).filter(r=>r.res&&r.mv>0);
  const inv=rows.reduce((a,r)=>a+r.mv,0);
  const exp={},src={},srcList=[],reg={TW:0,US:0};let stockExp=0;
  rows.forEach(r=>{if(!srcList.includes(r.res.label))srcList.push(r.res.label)});
  rows.forEach(r=>{const add=(n,v)=>{reg[isUS(n)?'US':'TW']+=v;exp[n]=(exp[n]||0)+v;src[n]=src[n]||{};src[n][r.res.label]=(src[n][r.res.label]||0)+v;stockExp+=v};
   if(r.res.type==='etf'){const e=r.res.e;for(const n in e.w)add(n,r.mv*e.w[n]/100*e.lev)}else add(r.res.key,r.mv)});
  const list=Object.entries(exp).sort((a,b)=>b[1]-a[1]);
- // dividends
- let dT=0,d54=0,nhi=0,ov=0;const nrows=[];
- rows.forEach(r=>{const y=num(r.yld)/100,f=Math.max(0,Math.round(num(r.freq))),ann=r.mv*y,fo=r.res.type==='etf'&&r.res.e.region==='US',c=fo?0:Math.min(num(r.c54),100)/100;dT+=ann;if(fo){ov+=ann;return}d54+=ann*c;
-  if(f>0&&y>0){const per=ann/f*c,fee=per>=20000?Math.min(per,1e7)*0.0211*f:0;nhi+=fee;nrows.push({l:r.res.label,per,fee,safe:c>0?20000*f/(y*c):Infinity,mv:r.mv})}});
+ const dT=0;
  // loans
  const loans=S.loans.map(l=>({...l,...loanCalc(l)}));
  const loanBal=loans.reduce((a,l)=>a+num(l.bal),0),loanPay=loans.reduce((a,l)=>a+l.pay,0);
@@ -359,8 +387,18 @@ function compute(){
  const otherA=S.assets.reduce((a,x)=>a+num(x.amt),0),cash=num(S.cash);
  const assets=cash+otherA+inv,liab=loanBal+plLoan,nw=assets-liab;
  const invDebt=loans.filter(l=>l.inv).reduce((a,l)=>a+num(l.bal),0)+plLoan;
- return{rows,inv,exp,src,list,srcList,stockExp,reg,ov,dT,d54,nhi,nrows,loans,loanBal,loanPay,unsecured,pl,plLoan,plInt,incM,expM,divM,flow,otherA,cash,assets,liab,nw,invDebt}}
+ return{rows,inv,exp,src,list,srcList,stockExp,reg,dT,loans,loanBal,loanPay,unsecured,pl,plLoan,plInt,incM,expM,divM,flow,otherA,cash,assets,liab,nw,invDebt}}
 
+/* ---------- quotes ---------- */
+let PRICES=null,PDATE='',LIVE={},LIVET=null,PREV={},seg='pl';
+const NAME2CODE={};
+const codeOf=sym=>{const s=String(sym||'').trim().toUpperCase();if(/^[0-9]{4,6}[A-Z]?$/.test(s))return s;const n=String(sym||'').trim();if(NAME2CODE[n])return NAME2CODE[n];const c=Object.keys(CODE).find(k=>CODE[k]===n);return c||null};
+function quote(sym){const c=codeOf(sym),p=PRICES&&c?PRICES[c]:null,l=c?LIVE[c]:null;
+ const price=l&&l.z!=null?l.z:(p?p[1]:null),prev=l&&l.y!=null?l.y:(p?p[2]:null);
+ return{c,name:p?p[0]:(l&&l.n)||'',price,prev,c20:p?p[3]:null,cy:p?p[4]:null,live:!!(l&&l.z!=null)}}
+const cs=v=>v>0?'up':v<0?'dn':'';
+const sg=(v,d=0)=>(v>0?'+':v<0?'−':'')+(d?Math.abs(v).toFixed(d):fmt(Math.abs(v)));
+const pcs=v=>isFinite(v)&&v!=null?(v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(2)+'%':'—';
 /* ---------- render ---------- */
 const tip=$('tip');
 function showTip(ev,html){tip.innerHTML=html;tip.style.display='block';tip.style.left=Math.min(ev.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.min(ev.clientY+14,innerHeight-tip.offsetHeight-8)+'px'}
@@ -396,15 +434,15 @@ function render(){
  const sb=(P,bar,leg,tot)=>{$(bar).innerHTML=P.filter(p=>p[1]>0).map(p=>`<span style="flex:${p[1]} 1 0;background:var(${p[2]})" title="${esc(p[0])} ${fmt(p[1])}"></span>`).join('');$(leg).innerHTML=P.filter(p=>p[1]>0).map(p=>`<span><i style="background:var(${p[2]})"></i>${esc(p[0])} ${fmt(p[1])}（${pc(p[1]/tot*100,0)}）</span>`).join('')||'<span>無</span>'};
  sb(AP,'barA','legA',C.assets||1);sb(LP,'barL','legL',C.liab||1);
  // cashflow waterfall
- const W=[['收入（含年終平均）',C.incM,'--s1'],['股利（平均每月）',C.divM,'--s3'],['固定支出',-C.expM,'--s0'],['貸款月付',-C.loanPay,'--s2'],['質押利息',-C.plInt,'--s8']],wm=Math.max(1,C.incM+C.divM);
+ const W=[['收入（含年終平均）',C.incM,'--s1'],['固定支出',-C.expM,'--s0'],['貸款月付',-C.loanPay,'--s2'],['質押利息',-C.plInt,'--s8']],wm=Math.max(1,C.incM+C.divM);
  $('wf').innerHTML=W.filter(w=>w[1]).map(w=>`<div class="r"><div>${w[0]}</div><div><div class="b" style="width:${Math.max(1,Math.abs(w[1])/wm*100)}%;background:var(${w[2]})"></div></div><div class="num" style="text-align:right">${w[1]<0?'−':''}${fmt(Math.abs(w[1]))}</div></div>`).join('')+`<div class="r" style="font-weight:700"><div>每月結餘</div><div><div class="b" style="width:${Math.max(1,Math.abs(C.flow)/wm*100)}%;background:${C.flow>=0?'var(--good)':'var(--bad)'}"></div></div><div class="num ${C.flow>=0?'ok':'bd'}" style="text-align:right">${fmt(C.flow)}</div></div>`;
  // loans out
  $('tLoanOut').innerHTML=C.loans.length?'<thead><tr><th>貸款</th><th class="n">目前月付</th><th class="n">寬限期後月付</th><th class="n">剩餘總利息</th><th class="n">月付佔收入</th></tr></thead><tbody>'+C.loans.map(l=>`<tr><td>${esc(l.name||l.type)}</td><td class="n num">${fmt(l.pay)}</td><td class="n num">${num(l.grace)>0?fmt(l.after):'—'}</td><td class="n num">${fmt(l.interest)}</td><td class="n num">${C.incM?pc(l.pay/C.incM*100):'—'}</td></tr>`).join('')+`<tr style="font-weight:700"><td>合計</td><td class="n num">${fmt(C.loanPay)}</td><td></td><td class="n num">${fmt(C.loans.reduce((a,l)=>a+l.interest,0))}</td><td class="n num">${C.incM?pc(C.loanPay/C.incM*100):'—'}</td></tr></tbody>`:'';
  // pledge out
  $('tPlOut').innerHTML=C.pl.length?'<thead><tr><th>帳戶</th><th class="n">擔保品市值</th><th class="n">維持率</th><th class="n">台股再跌多少會追繳</th><th class="n">回到追繳線需還款</th><th class="n">每月利息</th></tr></thead><tbody>'+C.pl.map(p=>`<tr><td>${esc(p.name||'帳戶')}</td><td class="n num">${fmt(p.C)}</td><td class="n num ${p.L?(p.ratio<p.thr?'bd':p.ratio<p.thr+20?'wn':'ok'):''}">${p.L&&isFinite(p.ratio)?Math.round(p.ratio)+'%':'—'}</td><td class="n num">${p.L&&p.C?(p.drop<=0?'已低於':p.drop.toFixed(1)+'%'):(p.L?'未設定擔保品':'—')}</td><td class="n num">${p.need?fmt(p.need):'—'}</td><td class="n num">${fmt(p.interest)}</td></tr>`).join('')+'</tbody>':'';
  // invest
- const unk=C.rows.filter(r=>r.res.type==='stk'&&/^[0-9]{4,6}[A-Z]?$/i.test(String(r.sym).trim())&&!CODE[String(r.sym).trim()]);
- $('iWarn').textContent=unk.length?`找不到 ${unk.map(r=>r.sym).join('、')} 的持股資料，已先當成個股處理；若是 ETF，請在頁尾「加入其他 ETF」貼上持股。`:'';
+ const unk=C.rows.filter(r=>/^00/.test(String(r.sym).trim())&&r.res.type==='stk').map(r=>r.sym),nop=C.rows.filter(r=>r.q.price==null&&r.sh>0).map(r=>r.sym);
+ $('iWarn').textContent=(nop.length&&PRICES?`${nop.join('、')} 找不到報價，暫以平均成本計算。`:'')+(unk.length?` ${unk.join('、')} 沒有成分股資料，穿透分析會把它當成單一標的。`:'');
  const tot=C.inv;
  $('legend').innerHTML=C.srcList.slice(0,8).map(l=>`<span><i style="background:${col(l)}"></i>${esc(l)}</span>`).join('')+(C.srcList.length>8?'<span><i style="background:var(--s0)"></i>其他</span>':'');
  const rt=C.reg.TW+C.reg.US||1;$('regBar').innerHTML=[['台股',C.reg.TW,'--s1'],['美股與其他海外',C.reg.US,'--s2']].filter(x=>x[1]>0).map(x=>`<span style="flex:${x[1]} 1 0;background:var(${x[2]})"></span>`).join('');
@@ -414,7 +452,7 @@ function render(){
   $('bars').innerHTML=top.map(([n,v],k)=>{const segs=Object.entries(C.src[n]).sort((a,b)=>C.srcList.indexOf(a[0])-C.srcList.indexOf(b[0]));
    return `<div class="br${k===0?' top1':''}"><div class="nm" title="${esc(lab(n))}">${esc(lab(n))}</div><div class="tr" style="width:${(v/mx*100).toFixed(2)}%">${segs.map(([l,sv])=>`<span data-n="${esc(n)}" data-l="${esc(l)}" data-v="${sv}" style="flex:${sv} 1 0;background:${col(l)}"></span>`).join('')}</div><div class="v num">${pc(v/tot*100,2)}<small>${fmt(v)} 元</small></div></div>`}).join('');
   $('allTbl').innerHTML='<thead><tr><th>股票</th><th>佔股票資產</th><th>金額（元）</th><th>來源</th></tr></thead><tbody>'+C.list.map(([n,v])=>`<tr><td>${esc(lab(n))}</td><td class="num">${pc(v/tot*100,2)}</td><td class="num">${fmt(v)}</td><td>${Object.entries(C.src[n]).map(([l,sv])=>esc(l.split(' ')[0])+' '+fmt(sv)).join('、')}</td></tr>`).join('')+'</tbody>'}
- else{$('bars').innerHTML='<p class="tag">先在上方輸入持股與市值。</p>';$('allTbl').innerHTML='';$('expTitle').textContent='穿透後的個股曝險'}
+ else{$('bars').innerHTML='<p class="tag">先按「編輯持股」輸入持股。</p>';$('allTbl').innerHTML='';$('expTitle').textContent='穿透後的個股曝險'}
  // overlap
  const etfs=[];C.rows.forEach(r=>{if(r.res.type==='etf'&&!etfs.find(e=>e.key===r.res.key))etfs.push(r.res)});
  if(etfs.length<2){$('mx').innerHTML='';$('mxNote').textContent='持有兩檔以上 ETF 時才會顯示重疊矩陣。'}
@@ -424,21 +462,36 @@ function render(){
    return `<td class="num" style="background:color-mix(in oklab,var(--s1) ${Math.round(a*85)}%,transparent);color:${a>.5?'#fff':'inherit'}">${pc(ov,0)} <small>(${cnt})</small></td>`};
   $('mx').innerHTML='<thead><tr><th></th>'+etfs.map(e=>`<th>${esc(e.key)}</th>`).join('')+'</tr></thead><tbody>'+etfs.map((e,i)=>`<tr><td class="h">${esc(e.label)}</td>${etfs.map((_,j)=>c2(i,j)).join('')}</tr>`).join('')+'</tbody>';
   $('mxNote').textContent=best?`重疊最高：${best.a} 與 ${best.b}（${pc(best.ov,0)}）。`:''}
- // tax
- $('dTotal').textContent=fmt(C.dT);$('d54').textContent=fmt(C.d54);$('nhi').textContent=fmt(C.nhi);$('nhiN').textContent=C.nrows.filter(x=>x.fee>0).length+' 檔';
- const inc=num(S.income),comb=tax(inc+C.d54)-Math.min(C.d54*0.085,80000),sep=tax(inc)+C.d54*0.28,lo=Math.min(comb,sep),hi=Math.max(Math.abs(comb),Math.abs(sep),1);
- $('cmp').innerHTML=[['合併計稅',comb],['分開計稅',sep]].map(([n,v])=>`<div class="row${v===lo?' win':''}"><div>${n}</div><div><div class="bar" style="width:${Math.max(2,Math.abs(v)/hi*100)}%"></div></div><div class="v num">${v<0?'退 '+fmt(-v):fmt(v)} 元</div></div>`).join('');
- const best=Math.min(comb,sep),basic=inc+C.ov,bt=Math.max(0,(basic-7500000)*0.2),amtX=C.ov>=1000000?Math.max(0,bt-Math.max(0,best)):0;
- $('amt').innerHTML=C.ov>0?`國外 ETF 配息（海外所得）預估 <b class="num">${fmt(C.ov)}</b> 元，不計入股利所得，也不扣補充保費。`+(C.ov<1000000?'全年海外所得未達 100 萬元，不必計入最低稅負的基本所得額。':`已達 100 萬元，需計入基本所得額：約 ${fmt(basic)} 元${basic>7500000?`，超過 750 萬元，最低稅負約需補繳 <b class="num">${fmt(amtX)}</b> 元（簡化估算）`:'，未超過 750 萬元免稅額'}。`):'';
- $('verdict').innerHTML=C.d54>0?`以你填的數字，<b>${comb<=sep?'合併計稅':'分開計稅'}</b>少繳 <b class="num">${fmt(Math.abs(comb-sep))}</b> 元。`:'填入殖利率後會顯示兩種方式的比較。';
- $('nhiTbl').innerHTML=C.nrows.length?'<thead><tr><th>標的</th><th class="n">每次股利 54C</th><th class="n">一年補充保費</th><th class="n">不被扣的市值上限</th></tr></thead><tbody>'+C.nrows.map(x=>`<tr><td>${esc(x.l)}</td><td class="n num">${fmt(x.per)}</td><td class="n num" style="${x.fee?'color:var(--acc)':''}">${fmt(x.fee)}</td><td class="n num">${isFinite(x.safe)?fmt(x.safe)+(x.mv>=x.safe?'（已超過）':''):'—'}</td></tr>`).join('')+'</tbody>':'';
- // rebalance
- const cashIn=num(S.newCash),T=tot+cashIn,rb=S.rows.map(r=>({res:resolve(r.sym),mv:num(r.mv),t:num(r.tgt)})).filter(r=>r.res),tsum=rb.reduce((a,r)=>a+r.t,0);
- if(!T||!tsum){$('rbTbl').innerHTML='';$('rbNote').textContent='在持股表填入目標比例後會顯示再平衡建議。'}
- else{const tg=rb.map(r=>r.t/tsum*T),def=rb.map((r,i)=>Math.max(0,tg[i]-r.mv)),ds=def.reduce((a,b)=>a+b,0),buy=def.map(x=>ds?x/ds*Math.min(cashIn,ds):0);
-  $('rbTbl').innerHTML='<thead><tr><th>標的</th><th class="n">目前</th><th class="n">目標</th><th class="n">偏離</th><th class="n">只買不賣</th><th class="n">完全調到目標</th></tr></thead><tbody>'+rb.map((r,i)=>{const cur=tot?r.mv/tot*100:0,tp=r.t/tsum*100,dv=cur-tp,full=tg[i]-r.mv;
-   return `<tr><td>${esc(r.res.label)}</td><td class="n num">${pc(cur)}</td><td class="n num">${pc(tp)}</td><td class="n num" style="${Math.abs(dv)>=5?'color:var(--acc);font-weight:500':''}">${dv>0?'+':''}${dv.toFixed(1)}</td><td class="n num buy">${buy[i]>=1?fmt(buy[i]):'—'}</td><td class="n num ${full>=0?'buy':'sell'}">${Math.abs(full)<1?'—':(full>0?'+':'−')+fmt(Math.abs(full))}</td></tr>`}).join('')+'</tbody>';
-  $('rbNote').textContent=(Math.abs(tsum-100)>0.5?`目標比例合計 ${pc(tsum)}，已按比例換算。`:'')+(ds>cashIn?`新資金不足以補回目標，還差 ${fmt(ds-cashIn)} 元。`:'')}
+ renderPort(C);
+}
+
+function renderPort(C){
+ const R=C.rows.filter(r=>r.sh>0||r.mv>0).map(r=>{const q=r.q,isE=/^00/.test(q.c||''),fee=r.mv*(0.001425+(isE?0.001:0.003)),cost=r.sh*r.avg;
+  const pnl=cost?r.mv-fee-cost:0,today=q.prev&&q.price!=null&&r.sh?(q.price-q.prev)*r.sh:0;
+  return{r,q,cost,pnl,pnlP:cost?pnl/cost:null,today,prevMV:q.prev&&r.sh?q.prev*r.sh:0,chg:q.prev&&q.price!=null?q.price/q.prev-1:null,
+   r20:q.c20&&q.price!=null?q.price/q.c20-1:null,ytd:q.cy&&q.price!=null?q.price/q.cy-1:null}});
+ const MV=R.reduce((a,x)=>a+x.r.mv,0),CO=R.reduce((a,x)=>a+x.cost,0),TD=R.reduce((a,x)=>a+x.today,0),PM=R.reduce((a,x)=>a+x.prevMV,0),PL=R.reduce((a,x)=>a+x.pnl,0);
+ const set=(id,t,c)=>{const e=$(id);e.textContent=t;e.className='num '+(c||'')};
+ set('kT',sg(TD),cs(TD));set('kTP',PM?pcs(TD/PM):'',cs(TD));set('kP',sg(PL),cs(PL));set('kPP',CO?pcs(PL/CO):'',cs(PL));
+ set('kM',fmt(MV));$('kC').textContent='成本 '+fmt(CO);
+ const g=k=>`data-g="${k}"${seg===k?' class="show"':''}`,G=(k,cls)=>`data-g="${k}" class="${seg===k?'show ':''}${cls||''}"`;
+ const head=`<thead><tr><th>庫存股</th><th ${g('pl')}>今日損益</th><th ${g('pl')}>股價<br>漲跌幅</th><th ${g('pl')}>總損益<br>報酬率</th><th ${g('cost')}>股數</th><th ${g('cost')}>均價<br>總成本</th><th ${g('cost')}>市值<br>佔比</th><th ${g('perf')}>近20日<br>漲幅</th><th ${g('perf')}>今年以來<br>漲幅</th><th ${g('perf')}>現金股利<br>收入(元)</th></tr></thead>`;
+ const body=R.map(x=>{const{r,q}=x,nm=q.name||(r.res.type==='etf'?r.res.e.name:r.res.key)||r.sym,c=q.c||r.sym,pv=PREV[c],fl=pv!=null&&q.price!=null&&pv!==q.price?' fl':'';
+  return `<tr><td><b>${esc(nm)}</b><small>${esc(c)}${q.live?' ・即時':''}</small></td>
+  <td ${G('pl',cs(x.today))}><span class="l1">${q.prev?sg(x.today):'—'}</span></td>
+  <td ${G('pl',cs(x.chg)+fl)}><span class="l1">${q.price!=null?q.price.toLocaleString('zh-TW',{maximumFractionDigits:2}):'—'}</span><span class="l2">${pcs(x.chg)}</span></td>
+  <td ${G('pl',cs(x.pnl))}><span class="l1">${x.cost?sg(x.pnl):'—'}</span><span class="l2">${pcs(x.pnlP)}</span></td>
+  <td ${G('cost')}><span class="l1">${fmt(r.sh)}</span></td>
+  <td ${G('cost')}><span class="l1">${r.avg?r.avg.toLocaleString('zh-TW',{maximumFractionDigits:2}):'—'}</span><span class="l2 m">${fmt(x.cost)} 元</span></td>
+  <td ${G('cost')}><span class="l1">${fmt(r.mv)}</span><span class="l2 m">${MV?pc(r.mv/MV*100):''}</span></td>
+  <td ${G('perf',cs(x.r20))}><span class="l1">${pcs(x.r20)}</span></td>
+  <td ${G('perf',cs(x.ytd))}><span class="l1">${pcs(x.ytd)}</span></td>
+  <td ${G('perf')}><span class="l1">${fmt(num(r.div))}</span></td></tr>`}).join('');
+ $('pf').innerHTML=head+'<tbody>'+(body||'<tr><td colspan="10" class="tag">還沒有持股。按「編輯持股」新增。</td></tr>')+'</tbody>';
+ R.forEach(x=>{if(x.q.c&&x.q.price!=null)PREV[x.q.c]=x.q.price});
+ const live=Object.keys(LIVE).length&&S.live&&LIVET;
+ $('qs').classList.toggle('live',!!live);
+ $('qsText').textContent=live?`即時報價・更新 ${LIVET}`:(PRICES?`收盤價・${PDATE}${S.live&&S.liveUrl?(marketOpen()?'（即時報價連線中…）':'（非交易時間）'):''}`:'尚未載入報價，暫以平均成本計算');
 }
 
 /* ---------- events ---------- */
@@ -446,7 +499,6 @@ function sync(){S.demo=false;$('demoTag').style.display='none';save();render()}
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.t){const r=S[t.dataset.t][+t.dataset.i],f=t.dataset.f,type=TABLES[t.dataset.t].cols.find(c=>c[0]===f)[2];
   r[f]=type==='num'?num(t.value):type==='chk'?t.checked:type==='pl'?+t.value:t.value;
-  if(t.dataset.t==='rows'&&f==='sym'){const rr=resolve(t.value);if(rr&&rr.type==='etf'){if(!num(r.freq)){r.freq=rr.e.freq;const fi=t.closest('tr').querySelector('[data-f=freq]');if(fi)fi.value=rr.e.freq||''}if(rr.e.region==='US'){r.c54=0;const ci=t.closest('tr').querySelector('[data-f=c54]');if(ci)ci.value=''}}}
   if(t.dataset.t==='pledges'&&f==='name')drawTable('rows');
   sync();return}
  if(t.dataset.k){S[t.dataset.k]=num(t.value);sync();return}
@@ -468,6 +520,22 @@ function fillList(){const E=allEtf(),names=new Set();Object.values(E).forEach(e=
 $('cSave').onclick=()=>{const m=$('cCode').value.trim().match(/^([0-9A-Za-z]+)\s*(.*)$/),w=parseW($('cBody').value);
  if(!m||!Object.keys(w).length){$('cMsg').textContent='請填代號，並至少貼上一行「股票名稱 權重」。';return}
  const k=m[1].toUpperCase();custom[k]={name:m[2]||k,freq:4,lev:1,w};save();fillList();render();$('cMsg').textContent=`已儲存 ${k}（${Object.keys(w).length} 檔成分股）。`};
+
+document.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{seg=b.dataset.seg;document.querySelectorAll('[data-seg]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+$('bEdit').onclick=()=>{const o=$('edit').style.display!=='block';$('edit').style.display=o?'block':'none';$('bEdit').setAttribute('aria-expanded',o);$('bEdit').textContent=o?'完成編輯':'編輯持股'};
+$('bLive').onclick=()=>{const b=$('liveBox');b.style.display=b.style.display==='block'?'none':'block'};
+$('wUrl').value=S.liveUrl||'';$('liveOn').checked=!!S.live;
+$('wUrl').addEventListener('change',e=>{S.liveUrl=e.target.value.trim().replace(/\/+$/,'');save();poll()});
+$('liveOn').addEventListener('change',e=>{S.live=e.target.checked;save();if(!S.live){LIVE={};LIVET=null}render();poll()});
+function twNow(){const d=new Date(Date.now()+8*3600e3);return{day:d.getUTCDay(),m:d.getUTCHours()*60+d.getUTCMinutes(),s:d.toISOString().slice(11,19)}}
+function marketOpen(){const t=twNow();return t.day>=1&&t.day<=5&&t.m>=9*60&&t.m<=13*60+35}
+let polling=false;
+async function poll(){if(polling||!S.live||!S.liveUrl||!marketOpen())return;const codes=[...new Set(S.rows.map(r=>codeOf(r.sym)).filter(Boolean))];if(!codes.length)return;
+ polling=true;try{const r=await fetch(`${S.liveUrl}?codes=${codes.join(',')}`,{cache:'no-store'});const d=await r.json();
+  (Array.isArray(d)?d:[]).forEach(q=>{if(q&&q.c)LIVE[q.c]={z:typeof q.z==='number'?q.z:null,y:typeof q.y==='number'?q.y:null,n:q.n||''}});LIVET=twNow().s;render()}
+ catch(err){$('qsText').textContent='即時報價連線失敗，顯示收盤價。請確認轉接網址。'}finally{polling=false}}
+setInterval(poll,5000);
+fetch('data/prices.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.p)return;PRICES=d.p;PDATE=d.date;for(const c in d.p){const n=d.p[c][0];if(n&&!NAME2CODE[n])NAME2CODE[n]=c}render();poll()}).catch(()=>{render()});
 const VIEWS=['overview','cashflow','debt','pledge','invest'];
 function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'overview';VIEWS.forEach(x=>{$('v-'+x).classList.toggle('on',x===v)});document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)&&a.setAttribute('aria-current','page'))}
 addEventListener('hashchange',route);
