@@ -45,6 +45,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add data
           git diff --cached --quiet || git commit -m "更新 ETF 持股 $(date -u +%F)"
+          git pull --rebase -X theirs origin main || true
           git push
       - name: 有 ETF 抓取失敗時標示為失敗（GitHub 會寄信通知）
         if: steps.scrape.outcome == 'failure'
