@@ -1,0 +1,681 @@
+{
+ "fallback": "https://www.moneydj.com/ETF/X/Basic/Basic0007a.xdjhtm?etfid={code}.TW",
+ "etfs": [
+  {
+   "code": "0050",
+   "name": "元大台灣50",
+   "issuer": "元大",
+   "region": "TW",
+   "url": "https://www.yuantaetfs.com/product/detail/0050/ratio"
+  },
+  {
+   "code": "0056",
+   "name": "元大高股息",
+   "issuer": "元大",
+   "region": "TW",
+   "url": "https://www.yuantaetfs.com/product/detail/0056/ratio"
+  },
+  {
+   "code": "00878",
+   "name": "國泰永續高股息",
+   "issuer": "國泰",
+   "region": "TW",
+   "url": "https://www.cathaysite.com.tw/ETF/detail/ECN",
+   "tabs": [
+    "持股",
+    "投資組合",
+    "基金資產",
+    "持股權重",
+    "持股比重",
+    "組合",
+    "Combination",
+    "portfolio"
+   ]
+  },
+  {
+   "code": "00919",
+   "name": "群益台灣精選高息",
+   "issuer": "群益",
+   "region": "TW",
+   "url": "https://www.capitalfund.com.tw/etf/product/detail/195/portfolio"
+  },
+  {
+   "code": "006208",
+   "name": "富邦台50",
+   "issuer": "富邦",
+   "region": "TW",
+   "url": "https://websys.fsit.com.tw/FubonETF/Fund/Assets.aspx?stkId=006208"
+  },
+  {
+   "code": "00631L",
+   "name": "元大台灣50正2",
+   "issuer": "元大",
+   "region": "TW",
+   "url": "https://www.yuantaetfs.com/product/detail/00631L/ratio",
+   "leverage": 2
+  },
+  {
+   "code": "00981A",
+   "name": "主動統一台股增長",
+   "issuer": "統一",
+   "region": "TW",
+   "url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=49YTW",
+   "tabs": [
+    "持股",
+    "投資組合",
+    "基金資產",
+    "持股權重",
+    "持股比重",
+    "組合",
+    "Combination",
+    "portfolio"
+   ],
+   "active": true
+  },
+  {
+   "code": "009816",
+   "name": "凱基台灣TOP50",
+   "issuer": "凱基",
+   "region": "TW",
+   "url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J023",
+   "tabs": [
+    "持股",
+    "投資組合",
+    "基金資產",
+    "持股權重",
+    "持股比重",
+    "組合",
+    "Combination",
+    "portfolio"
+   ]
+  },
+  {
+   "code": "00406A",
+   "name": "主動中信台灣收益",
+   "issuer": "中信",
+   "region": "TW",
+   "url": "https://www.ctbcinvestments.com.tw/Etf/00682450/Combination",
+   "active": true
+  },
+  {
+   "code": "00918",
+   "name": "大華優利高填息30",
+   "issuer": "大華銀",
+   "region": "TW",
+   "todo": "尚未找到官方持股頁，暫用備援來源"
+  },
+  {
+   "code": "0052",
+   "name": "富邦科技",
+   "issuer": "富邦",
+   "region": "TW",
+   "url": "https://websys.fsit.com.tw/FubonETF/Fund/Assets.aspx?stkId=0052"
+  },
+  {
+   "code": "00929",
+   "name": "復華台灣科技優息",
+   "issuer": "復華",
+   "region": "TW",
+   "url": "https://www.fhtrust.com.tw/ETF/etf_detail/ETF21",
+   "tabs": [
+    "持股",
+    "投資組合",
+    "基金資產",
+    "持股權重",
+    "持股比重",
+    "組合",
+    "Combination",
+    "portfolio"
+   ]
+  },
+  {
+   "code": "00881",
+   "name": "國泰台灣科技龍頭",
+   "issuer": "國泰",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.cathaysite.com.tw/ETF/product",
+    "tabs": [
+     "持股",
+     "投資組合",
+     "基金資產",
+     "持股權重",
+     "持股比重",
+     "組合",
+     "Combination",
+     "portfolio"
+    ]
+   }
+  },
+  {
+   "code": "00403A",
+   "name": "主動統一升級50",
+   "issuer": "統一",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.ezmoney.com.tw/ETF",
+    "tabs": [
+     "持股",
+     "投資組合",
+     "基金資產",
+     "持股權重",
+     "持股比重",
+     "組合",
+     "Combination",
+     "portfolio"
+    ]
+   },
+   "active": true
+  },
+  {
+   "code": "00713",
+   "name": "元大台灣高息低波",
+   "issuer": "元大",
+   "region": "TW",
+   "url": "https://www.yuantaetfs.com/product/detail/00713/ratio"
+  },
+  {
+   "code": "00685L",
+   "name": "群益臺灣加權正2",
+   "issuer": "群益",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.capitalfund.com.tw/etf",
+    "rewrite": [
+     "/detail/(\\d+)/[^/?#]*",
+     "/detail/\\1/portfolio"
+    ]
+   },
+   "leverage": 2
+  },
+  {
+   "code": "00922",
+   "name": "國泰台灣領袖50",
+   "issuer": "國泰",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.cathaysite.com.tw/ETF/product",
+    "tabs": [
+     "持股",
+     "投資組合",
+     "基金資產",
+     "持股權重",
+     "持股比重",
+     "組合",
+     "Combination",
+     "portfolio"
+    ]
+   }
+  },
+  {
+   "code": "00927",
+   "name": "群益半導體收益",
+   "issuer": "群益",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.capitalfund.com.tw/etf",
+    "rewrite": [
+     "/detail/(\\d+)/[^/?#]*",
+     "/detail/\\1/portfolio"
+    ]
+   }
+  },
+  {
+   "code": "00891",
+   "name": "中信關鍵半導體",
+   "issuer": "中信",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.ctbcinvestments.com.tw/Etf/List",
+    "rewrite": [
+     "/Etf/(\\d+)(/[^/?#]*)?$",
+     "/Etf/\\1/Combination"
+    ]
+   }
+  },
+  {
+   "code": "00991A",
+   "name": "主動復華未來50",
+   "issuer": "復華",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.fhtrust.com.tw/ETF/etf_list",
+    "tabs": [
+     "持股",
+     "投資組合",
+     "基金資產",
+     "持股權重",
+     "持股比重",
+     "組合",
+     "Combination",
+     "portfolio"
+    ]
+   },
+   "active": true
+  },
+  {
+   "code": "00940",
+   "name": "元大台灣價值高息",
+   "issuer": "元大",
+   "region": "TW",
+   "url": "https://www.yuantaetfs.com/product/detail/00940/ratio"
+  },
+  {
+   "code": "00692",
+   "name": "富邦公司治理",
+   "issuer": "富邦",
+   "region": "TW",
+   "url": "https://websys.fsit.com.tw/FubonETF/Fund/Assets.aspx?stkId=00692"
+  },
+  {
+   "code": "00935",
+   "name": "野村臺灣新科技50",
+   "issuer": "野村",
+   "region": "TW",
+   "url": "https://www.nomurafunds.com.tw/ETFWEB/product-description?fundNo=00935",
+   "tabs": [
+    "持股",
+    "投資組合",
+    "基金資產",
+    "持股權重",
+    "持股比重",
+    "組合",
+    "Combination",
+    "portfolio"
+   ]
+  },
+  {
+   "code": "00992A",
+   "name": "主動群益科技創新",
+   "issuer": "群益",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.capitalfund.com.tw/etf",
+    "rewrite": [
+     "/detail/(\\d+)/[^/?#]*",
+     "/detail/\\1/portfolio"
+    ]
+   },
+   "active": true
+  },
+  {
+   "code": "00982A",
+   "name": "主動群益台灣強棒",
+   "issuer": "群益",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.capitalfund.com.tw/etf",
+    "rewrite": [
+     "/detail/(\\d+)/[^/?#]*",
+     "/detail/\\1/portfolio"
+    ]
+   },
+   "active": true
+  },
+  {
+   "code": "00923",
+   "name": "群益台ESG低碳50",
+   "issuer": "群益",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.capitalfund.com.tw/etf",
+    "rewrite": [
+     "/detail/(\\d+)/[^/?#]*",
+     "/detail/\\1/portfolio"
+    ]
+   }
+  },
+  {
+   "code": "00850",
+   "name": "元大臺灣ESG永續",
+   "issuer": "元大",
+   "region": "TW",
+   "url": "https://www.yuantaetfs.com/product/detail/00850/ratio"
+  },
+  {
+   "code": "00400A",
+   "name": "主動國泰動能高息",
+   "issuer": "國泰",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.cathaysite.com.tw/ETF/product",
+    "tabs": [
+     "持股",
+     "投資組合",
+     "基金資產",
+     "持股權重",
+     "持股比重",
+     "組合",
+     "Combination",
+     "portfolio"
+    ]
+   },
+   "active": true
+  },
+  {
+   "code": "00675L",
+   "name": "富邦臺灣加權正2",
+   "issuer": "富邦",
+   "region": "TW",
+   "url": "https://websys.fsit.com.tw/FubonETF/Fund/Assets.aspx?stkId=00675L",
+   "leverage": 2
+  },
+  {
+   "code": "00985A",
+   "name": "主動野村台灣50",
+   "issuer": "野村",
+   "region": "TW",
+   "url": "https://www.nomurafunds.com.tw/ETFWEB/product-description?fundNo=00985A",
+   "tabs": [
+    "持股",
+    "投資組合",
+    "基金資產",
+    "持股權重",
+    "持股比重",
+    "組合",
+    "Combination",
+    "portfolio"
+   ],
+   "active": true
+  },
+  {
+   "code": "00939",
+   "name": "統一台灣高息動能",
+   "issuer": "統一",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.ezmoney.com.tw/ETF",
+    "tabs": [
+     "持股",
+     "投資組合",
+     "基金資產",
+     "持股權重",
+     "持股比重",
+     "組合",
+     "Combination",
+     "portfolio"
+    ]
+   }
+  },
+  {
+   "code": "00900",
+   "name": "富邦特選高股息30",
+   "issuer": "富邦",
+   "region": "TW",
+   "url": "https://websys.fsit.com.tw/FubonETF/Fund/Assets.aspx?stkId=00900"
+  },
+  {
+   "code": "00888",
+   "name": "永豐台灣ESG",
+   "issuer": "永豐",
+   "region": "TW",
+   "todo": "尚未找到官方持股頁，暫用備援來源"
+  },
+  {
+   "code": "00407A",
+   "name": "主動凱基台灣",
+   "issuer": "凱基",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.kgifund.com.tw/Home/ETF",
+    "tabs": [
+     "持股",
+     "投資組合",
+     "基金資產",
+     "持股權重",
+     "持股比重",
+     "組合",
+     "Combination",
+     "portfolio"
+    ]
+   },
+   "active": true
+  },
+  {
+   "code": "00405A",
+   "name": "主動富邦台灣龍耀",
+   "issuer": "富邦",
+   "region": "TW",
+   "url": "https://websys.fsit.com.tw/FubonETF/Fund/Assets.aspx?stkId=00405A",
+   "active": true
+  },
+  {
+   "code": "00980A",
+   "name": "主動野村臺灣優選",
+   "issuer": "野村",
+   "region": "TW",
+   "url": "https://www.nomurafunds.com.tw/ETFWEB/product-description?fundNo=00980A",
+   "tabs": [
+    "持股",
+    "投資組合",
+    "基金資產",
+    "持股權重",
+    "持股比重",
+    "組合",
+    "Combination",
+    "portfolio"
+   ],
+   "active": true
+  },
+  {
+   "code": "00934",
+   "name": "中信成長高股息",
+   "issuer": "中信",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.ctbcinvestments.com.tw/Etf/List",
+    "rewrite": [
+     "/Etf/(\\d+)(/[^/?#]*)?$",
+     "/Etf/\\1/Combination"
+    ]
+   }
+  },
+  {
+   "code": "00915",
+   "name": "凱基優選高股息30",
+   "issuer": "凱基",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.kgifund.com.tw/Home/ETF",
+    "tabs": [
+     "持股",
+     "投資組合",
+     "基金資產",
+     "持股權重",
+     "持股比重",
+     "組合",
+     "Combination",
+     "portfolio"
+    ]
+   }
+  },
+  {
+   "code": "00663L",
+   "name": "國泰臺灣加權正2",
+   "issuer": "國泰",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.cathaysite.com.tw/ETF/product",
+    "tabs": [
+     "持股",
+     "投資組合",
+     "基金資產",
+     "持股權重",
+     "持股比重",
+     "組合",
+     "Combination",
+     "portfolio"
+    ]
+   },
+   "leverage": 2
+  },
+  {
+   "code": "00892",
+   "name": "富邦台灣半導體",
+   "issuer": "富邦",
+   "region": "TW",
+   "url": "https://websys.fsit.com.tw/FubonETF/Fund/Assets.aspx?stkId=00892"
+  },
+  {
+   "code": "00947",
+   "name": "台新臺灣IC設計動能",
+   "issuer": "台新",
+   "region": "TW",
+   "todo": "尚未找到官方持股頁，暫用備援來源"
+  },
+  {
+   "code": "00415A",
+   "name": "主動群益核心50",
+   "issuer": "群益",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.capitalfund.com.tw/etf",
+    "rewrite": [
+     "/detail/(\\d+)/[^/?#]*",
+     "/detail/\\1/portfolio"
+    ]
+   },
+   "active": true
+  },
+  {
+   "code": "00941",
+   "name": "中信上游半導體",
+   "issuer": "中信",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.ctbcinvestments.com.tw/Etf/List",
+    "rewrite": [
+     "/Etf/(\\d+)(/[^/?#]*)?$",
+     "/Etf/\\1/Combination"
+    ]
+   }
+  },
+  {
+   "code": "00961",
+   "name": "FT臺灣永續高息",
+   "issuer": "第一信託",
+   "region": "TW",
+   "todo": "尚未找到官方持股頁，暫用備援來源"
+  },
+  {
+   "code": "00999A",
+   "name": "主動野村臺灣高息",
+   "issuer": "野村",
+   "region": "TW",
+   "url": "https://www.nomurafunds.com.tw/ETFWEB/product-description?fundNo=00999A",
+   "tabs": [
+    "持股",
+    "投資組合",
+    "基金資產",
+    "持股權重",
+    "持股比重",
+    "組合",
+    "Combination",
+    "portfolio"
+   ],
+   "active": true
+  },
+  {
+   "code": "00984A",
+   "name": "主動安聯台灣高息",
+   "issuer": "安聯",
+   "region": "TW",
+   "todo": "尚未找到官方持股頁，暫用備援來源",
+   "active": true
+  },
+  {
+   "code": "00418A",
+   "name": "主動復華台灣新星",
+   "issuer": "復華",
+   "region": "TW",
+   "discover": {
+    "list": "https://www.fhtrust.com.tw/ETF/etf_list",
+    "tabs": [
+     "持股",
+     "投資組合",
+     "基金資產",
+     "持股權重",
+     "持股比重",
+     "組合",
+     "Combination",
+     "portfolio"
+    ]
+   },
+   "active": true
+  },
+  {
+   "code": "00905",
+   "name": "FT臺灣Smart",
+   "issuer": "第一信託",
+   "region": "TW",
+   "todo": "尚未找到官方持股頁，暫用備援來源"
+  },
+  {
+   "code": "009802",
+   "name": "富邦旗艦50",
+   "issuer": "富邦",
+   "region": "TW",
+   "url": "https://websys.fsit.com.tw/FubonETF/Fund/Assets.aspx?stkId=009802"
+  },
+  {
+   "code": "00993A",
+   "name": "主動安聯台灣",
+   "issuer": "安聯",
+   "region": "TW",
+   "todo": "尚未找到官方持股頁，暫用備援來源",
+   "active": true
+  },
+  {
+   "code": "00662",
+   "name": "富邦NASDAQ",
+   "issuer": "富邦",
+   "region": "US",
+   "url": "https://websys.fsit.com.tw/FubonETF/Fund/Assets.aspx?stkId=00662"
+  },
+  {
+   "code": "00830",
+   "name": "國泰費城半導體",
+   "issuer": "國泰",
+   "region": "US",
+   "discover": {
+    "list": "https://www.cathaysite.com.tw/ETF/product",
+    "tabs": [
+     "持股",
+     "投資組合",
+     "基金資產",
+     "持股權重",
+     "持股比重",
+     "組合",
+     "Combination",
+     "portfolio"
+    ]
+   }
+  },
+  {
+   "code": "00646",
+   "name": "元大S&P500",
+   "issuer": "元大",
+   "region": "US",
+   "url": "https://www.yuantaetfs.com/product/detail/00646/ratio"
+  },
+  {
+   "code": "00757",
+   "name": "統一FANG+",
+   "issuer": "統一",
+   "region": "US",
+   "discover": {
+    "list": "https://www.ezmoney.com.tw/ETF",
+    "tabs": [
+     "持股",
+     "投資組合",
+     "基金資產",
+     "持股權重",
+     "持股比重",
+     "組合",
+     "Combination",
+     "portfolio"
+    ]
+   }
+  }
+ ]
+}

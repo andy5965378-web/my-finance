@@ -1,0 +1,37 @@
+name: 更新 ETF 持股
+
+on:
+  schedule:
+    - cron: "30 10 * * 1-5"   # 週一到週五，台灣時間 18:30
+  workflow_dispatch:           # 也可以在 Actions 頁面手動按「Run workflow」
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 安裝瀏覽器
+        run: |
+          pip install -r scraper/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: 抓取持股
+        id: scrape
+        continue-on-error: true
+        run: python scraper/scrape.py
+      - name: 存回資料
+        run: |
+          git config user.name "etf-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "更新 ETF 持股 $(date -u +%F)"
+          git push
+      - name: 有 ETF 抓取失敗時標示為失敗（GitHub 會寄信通知）
+        if: steps.scrape.outcome == 'failure'
+        run: exit 1
