@@ -25,28 +25,26 @@ def num(s):
         return None
 
 
-def roc_date(s):
-    """民國日期 1151207 → 2026-12-07"""
-    s = str(s or "").strip()
-    try:
-        return dt.date(int(s[:-4]) + 1911, int(s[-4:-2]), int(s[-2:])).isoformat()
-    except ValueError:
-        return None
-
-
 TRADE_DATE = []
 
 
 def today_quotes():
+    """上市：證交所每日收盤行情（當天收盤後約 14:30 即更新；openapi 會落後一天，不用）。上櫃：櫃買 openapi。"""
     names, close, prev = {}, {}, {}
-    for r in get("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"):
-        if not TRADE_DATE and roc_date(r.get("Date")):
-            TRADE_DATE.append(roc_date(r.get("Date")))
-        c, cl, ch = r.get("Code"), num(r.get("ClosingPrice")), num(r.get("Change"))
-        if c and cl:
-            names[c], close[c] = r.get("Name", ""), cl
-            if ch is not None:
-                prev[c] = round(cl - ch, 4)
+    d = NOW.date() if NOW.hour >= 15 else NOW.date() - dt.timedelta(days=1)
+    for _ in range(10):
+        if d.weekday() < 5:
+            try:
+                n, c, pv = twse_day(d, full=True)
+            except Exception as e:
+                print("證交所收盤行情讀取失敗", d, e)
+                n = {}
+            if n:
+                names, close, prev = n, c, pv
+                TRADE_DATE.append(d.isoformat())
+                break
+            time.sleep(3)
+        d -= dt.timedelta(days=1)
     try:
         for r in get("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"):
             c, cl, ch = r.get("SecuritiesCompanyCode"), num(r.get("Close")), num(r.get("Change"))
@@ -59,15 +57,30 @@ def today_quotes():
     return names, close, prev
 
 
-def twse_day(d):
-    """證交所某一天全部收盤價（用於第一次建立歷史）。"""
+def twse_day(d, full=False):
+    """證交所某一天全部收盤價。full=True 另回傳名稱與昨收（收盤價減漲跌價差）。"""
     j = get(f"https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={d:%Y%m%d}&type=ALLBUT0999")
     for t in j.get("tables", []) or []:
         f = t.get("fields") or []
         if "證券代號" in f and "收盤價" in f:
             i, k = f.index("證券代號"), f.index("收盤價")
-            return {row[i]: num(row[k]) for row in t.get("data", []) if num(row[k])}
-    return {}
+            close = {row[i]: num(row[k]) for row in t.get("data", []) if num(row[k])}
+            if not full:
+                return close
+            n = f.index("證券名稱")
+            sgn = f.index("漲跌(+/-)") if "漲跌(+/-)" in f else None
+            dif = f.index("漲跌價差") if "漲跌價差" in f else None
+            names, prev = {}, {}
+            for row in t.get("data", []):
+                c = row[i]
+                if c not in close:
+                    continue
+                names[c] = str(row[n]).strip()
+                if sgn is not None and dif is not None and num(row[dif]) is not None:
+                    sg = -1 if "-" in str(row[sgn]) else 1 if "+" in str(row[sgn]) else 0
+                    prev[c] = round(close[c] - sg * num(row[dif]), 4)
+            return names, close, prev
+    return ({}, {}, {}) if full else {}
 
 
 def main():
