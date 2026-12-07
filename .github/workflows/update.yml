@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: "30 10 * * 1-5"   # 週一到週五，台灣時間 18:30
   workflow_dispatch:           # 也可以在 Actions 頁面手動按「Run workflow」
+    inputs:
+      codes:
+        description: "只抓這幾檔（空白分隔，留空=全部）"
+        required: false
+        default: ""
+      debug:
+        description: "失敗時存下頁面內容（1=開）"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
@@ -24,7 +33,9 @@ jobs:
       - name: 抓取持股
         id: scrape
         continue-on-error: true
-        run: python scraper/scrape.py
+        env:
+          DEBUG: ${{ github.event.inputs.debug }}
+        run: python scraper/scrape.py ${{ github.event.inputs.codes }}
       - name: 存回資料
         run: |
           git config user.name "etf-bot"

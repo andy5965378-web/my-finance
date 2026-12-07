@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parent.parent
 CFG = json.loads((ROOT / "scraper/config.json").read_text(encoding="utf-8"))
 OUT = ROOT / "data/etf.json"
 CHG = ROOT / "data/changes"
+DBG = ROOT / "data/debug"
+import os
+DEBUG = os.environ.get("DEBUG") == "1"
 TODAY = dt.datetime.utcnow() + dt.timedelta(hours=8)
 
 TW_CODE = re.compile(r"^\d{4,6}[A-Z]?$")
@@ -285,6 +288,10 @@ async def scrape_one(ctx, e):
         if await click_text(page, [t]):
             await collect()
     h = choose(cands, e["code"])
+    if not h and DEBUG:
+        DBG.mkdir(parents=True, exist_ok=True)
+        (DBG / f"{e['code']}.txt").write_text(page.url + "\n" + (await page.evaluate("document.body.innerText"))[:6000], encoding="utf-8")
+        await page.screenshot(path=str(DBG / f"{e['code']}.png"), full_page=False)
     await page.close()
     if not h:
         raise RuntimeError("頁面上找不到持股表")
