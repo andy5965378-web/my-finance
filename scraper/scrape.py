@@ -59,7 +59,6 @@ def from_json(blobs, region):
     cands = []
 
     def walk(o):
-        nonlocal best
         if isinstance(o, list) and len(o) >= 5 and all(isinstance(x, dict) for x in o[:5]):
             keys = set().union(*(x.keys() for x in o[:20]))
             ck = wk = nk = sk = None
