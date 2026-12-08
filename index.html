@@ -129,7 +129,7 @@ dialog{border:0;border-radius:12px;padding:20px;max-width:min(680px,94vw);backgr
 .rp-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #111;padding-bottom:8px}.rp-k{font-size:10pt;color:#ff4f00;font-weight:700;letter-spacing:.05em}.rp-d{font-size:10pt;color:#555;text-align:right}
 .rp-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.rp-kpi div{border:1px solid #ccc;border-radius:6px;padding:8px}.rp-kpi span{display:block;font-size:9pt;color:#555}.rp-kpi b{font-size:15pt}
 .rp-sum{font-weight:700}.rp-adv{padding-left:1.4em;margin:0}.rp-adv li{margin:0 0 8px;break-inside:avoid}.rp-adv span{color:#00703c;font-weight:700}.rp-n,.rp-foot p{font-size:9.5pt;color:#444}
-.rp-card{border:1px solid #ddd;border-left:4px solid #00703c;border-radius:6px;padding:8px 12px;margin:0 0 10px;break-inside:avoid}.rp-card.r{border-left-color:#c62828}.rp-card.w{border-left-color:#b26a00}.rp-card.i{border-left-color:#1f5fbf}
+.rp-card{border:1px solid #ddd;border-left:4px solid #00703c;border-radius:6px;padding:6px 12px;margin:0 0 8px;break-inside:avoid}.rp-card.r{border-left-color:#c62828}.rp-card.w{border-left-color:#b26a00}.rp-card.i{border-left-color:#1f5fbf}
 .rp-card .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.rp-card .h b{font-size:12pt}.rp-card .h .a{font-weight:700;white-space:nowrap}.rp-card.r .h .a{color:#c62828}.rp-card:not(.r):not(.w):not(.i) .h .a{color:#00703c}
 .rp-card p{margin:3px 0}.rp-card ol{margin:4px 0 4px;padding-left:1.4em}.rp-card table{margin:4px 0 6px}.rp-tag{display:inline-block;font-size:8.5pt;border:1px solid #999;border-radius:10px;padding:0 7px;margin-left:6px;color:#333;font-weight:400}
 .rp-chk{list-style:none;padding:0;margin:4px 0;columns:2;column-gap:24px}.rp-chk li{margin:0 0 4px;break-inside:avoid}.rp-chk li::before{content:"☐ ";}
@@ -236,12 +236,10 @@ body[data-view=start] nav.tabs{display:none}
     <div class="stackbar" id="stBar" style="margin-top:10px"></div><div class="leg" id="stLeg"></div>
     <p class="sum1" id="stSum"></p>
     <div id="stCards"></div>
-    <details class="more" id="stMoreBox" hidden><summary id="stMoreSum"></summary><div id="stMore" style="margin-top:8px"></div></details>
-    <div id="stOptBox" hidden><h3 style="margin-top:18px">資產傳承的選擇</h3><p class="tag" style="margin-top:0">將來資產怎麼交給下一代，有幾種做法。能算的都算出遺產稅的差別；勾「想進一步了解」會列進報告的行動清單。</p><div id="stOpts"></div></div>
+    <div id="stOptBox" hidden><h3 style="margin-top:18px">資產傳承：3 個常用選擇</h3><p class="tag" style="margin-top:0" id="stOptBase"></p><div id="stOpts"></div></div>
     <div id="stAfter"><div class="tools" style="margin-top:12px"><button class="pri" id="stPrint">下載健檢報告（PDF）</button><button data-ics>加入手機行事曆</button><a class="btnlike2" href="#overview">進階分析 →</a></div><p class="tag" id="stMsg" role="status"></p></div>
     <p class="trust">每個數字都可以點「怎麼算的」看算式和法條，可以交給會計師核對。資料只存在這台裝置，不會上傳；不推薦任何金融商品。</p>
-    <div id="stAfter2"><h3 style="margin-top:18px">下次見面可以再深入</h3>
-    <ul class="deep" id="stDeep"></ul></div>
+    <div id="stAfter2"></div>
   </div>
   </div>
 </div></section>
@@ -621,6 +619,7 @@ input.auto::placeholder{color:var(--good);opacity:1}
     <details><summary>二代健保補充保費</summary><div class="scroll"><table class="dt" id="txNhiT"></table></div></details>
     <details><summary>申報與繳稅行事曆</summary><div class="scroll"><table class="dt" id="txCal"></table></div></details>
     <details open><summary>遺產稅與分年贈與</summary><div class="scroll"><table class="dt" id="txEst"></table></div><p class="note" id="txEstNote"></p></details>
+    <details id="txOptBox"><summary>資產傳承的所有選擇（遺囑、捐贈、信託等）</summary><div id="txOpts" style="margin-top:8px"></div></details>
   </div>
   </div>
   <h3>房地合一稅（出售房屋、土地、預售屋）</h3>
@@ -1328,7 +1327,7 @@ let PDFBUSY=false;
 async function makePdf(html,name,msgEl){if(PDFBUSY)return;PDFBUSY=true;const say=t=>{if(msgEl)msgEl.textContent=t};say('正在產生 PDF，約需 5～20 秒…');
  const host=document.createElement('div');host.id='pdfHost';host.className='rpdoc';host.innerHTML=html;document.body.appendChild(host);
  try{await pdfLibs();try{await document.fonts.ready}catch(e){}
-  const{jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4',compress:true}),M=12,W=210-2*M,H=297-2*M-6,k=W/720,sc=Math.min(2,Math.max(1.5,window.devicePixelRatio||1));
+  const{jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4',compress:true}),M=10,W=210-2*M,H=297-2*M-5,k=W/720,sc=Math.min(2,Math.max(1.5,window.devicePixelRatio||1));
   let y=0,first=true;const blocks=pdfBlocks(host);
   const place=async(el,keepNext)=>{const cs=getComputedStyle(el),mt=parseFloat(cs.marginTop)||0,mb=parseFloat(cs.marginBottom)||0;
    const cv=await html2canvas(el,{scale:sc,backgroundColor:'#ffffff',logging:false,useCORS:true,windowWidth:760});const hpx=cv.height/sc,hmm=hpx*k;
@@ -1337,8 +1336,8 @@ async function makePdf(html,name,msgEl){if(PDFBUSY)return;PDFBUSY=true;const say
    else{let off=0;const slice=Math.floor(H/k*sc);if(y>0){pdf.addPage();y=0}while(off<cv.height){const h=Math.min(slice,cv.height-off),c2=document.createElement('canvas');c2.width=cv.width;c2.height=h;c2.getContext('2d').drawImage(cv,0,off,cv.width,h,0,0,cv.width,h);
      if(off>0){pdf.addPage();y=0}pdf.addImage(c2.toDataURL('image/jpeg',0.9),'JPEG',M,M,W,h/sc*k);y=h/sc*k;off+=h}}
    first=false};
-  for(let i=0;i<blocks.length;i++){const b=blocks[i],isH=/^H[1-3]$/.test(b.tagName);say(`正在產生 PDF…（${Math.round(i/blocks.length*100)}%）`);await place(b,isH?25:0)}
-  const n=pdf.getNumberOfPages();for(let p=1;p<=n;p++){pdf.setPage(p);pdf.setFontSize(8);pdf.setTextColor(140);pdf.text(`${p} / ${n}`,210-M,297-7,{align:'right'})}
+  for(let i=0;i<blocks.length;i++){const b=blocks[i],isH=/^H[1-3]$/.test(b.tagName),nx=blocks[i+1];say(`正在產生 PDF…（${Math.round(i/blocks.length*100)}%）`);await place(b,isH&&nx?Math.min(nx.getBoundingClientRect().height*k,H*0.6):0)}
+  const n=pdf.getNumberOfPages();for(let p=1;p<=n;p++){pdf.setPage(p);pdf.setFontSize(8);pdf.setTextColor(140);pdf.text(`${p} / ${n}`,210-M,297-5,{align:'right'})}
   const ok=await dlFile(name,pdf.output('blob'),'application/pdf');say(ok?'已產生 PDF。手機上可以從下載項目或分享選單開啟、傳給客戶。':'沒有存下 PDF。')}
  catch(err){console.error(err);say('無法在這裡產生 PDF，改用列印：在列印畫面選「另存為 PDF」。');$('report').innerHTML=html;setTimeout(()=>{try{window.print()}catch(e){}},60)}
  finally{host.remove();PDFBUSY=false}}
@@ -1422,7 +1421,7 @@ function drawStart(I){document.querySelectorAll('#stForm [data-in]').forEach(e=>
 function startCards(C){const out=[],I=txInputs(C),add=o=>out.push({c:'',amt:0,amtL:'',calc:[],how:[],when:'下次會談',...o});let X=null,EP=null;try{X=txAll(C)}catch(e){}try{EP=estatePlan(C)}catch(e){}
  const money=v=>v<0?'退 '+fmt(-v):fmt(v),NY=NOWY+1;
  if(X&&X.has){const b=X.best,sv=X.base.total-b.total;
-  if(sv>=1)add({k:'tax',t:'換一種報稅方式，今年少繳',amt:sv,amtL:'約',p:`夫妻改用「${txLabel(b)}」申報，在國稅局報稅系統選這個方式就好，不用多做任何事。`,calc:[['一般做法：全部合併、股利合併',money(Math.round(X.base.total))],...X.R.map(r=>{const x=b.divAll>0&&r.c.sep.total<r.c.comb.total?r.c.sep:r.c.comb;return x===X.base?null:[r.label+(b.divAll>0?(x.divMode==='sep'?'・股利分開 28%':'・股利合併'):''),money(Math.round(x.total)),x===b?'t':'']}).filter(Boolean),['最省的方式比一般做法少繳',fmt(sv),'t']],
+  if(sv>=1)add({k:'tax',t:'換一種報稅方式，今年少繳',amt:sv,amtL:'約',p:`夫妻改用「${txLabel(b)}」申報，在國稅局報稅系統選這個方式就好，不用多做任何事。`,calc:[['一般做法：全部合併、股利合併',money(Math.round(X.base.total))],['最省：'+txLabel(b),money(Math.round(b.total))],['少繳',fmt(sv),'t']],
    how:[`${NY} 年 5 月申報時，在報稅系統的「計稅方式」選「${txLabel(b)}」。`,'報稅系統也會自動試算最省的方式，可以對照這裡的金額。','有保險費、醫療費、捐贈、房貸利息等收據，一起交給會計師，金額還會再少一些。'],when:`${NY} 年 5 月報稅時`,law:'所得稅法 §15（夫妻分開計稅、股利計稅方式）',nx:'下次補上扣除額（保險、醫療、捐贈）再確認一次。'});
   if(b.amtAdd>0)add({k:'amt',c:'w',t:'所得超過最低稅負門檻，要多繳',amt:b.amtAdd,amtL:'約',p:'海外所得、保險給付等加起來超過 750 萬元，一般所得稅之外還要補一筆「最低稅負」。',calc:[['基本所得額',fmt(b.basicInc)],['減 750 萬元，再乘 20%',fmt(b.basicTax)],['減 一般所得稅',fmt(b.general2)],['要補繳',fmt(b.amtAdd),'t']],
    how:['還沒賣的海外獲利，可以延到明年 1 月以後再賣，分散到不同年度。','年底前賣掉帳面虧損的海外部位，可以抵今年的海外獲利。','國外已扣的稅可以抵最低稅負，要保留扣繳證明。'],when:`${NOWY} 年 12 月底前`,law:'所得基本稅額條例 §12、§13',nx:'能調的是海外獲利、保險給付的實現時點，下次一起看。'});
@@ -1433,8 +1432,8 @@ function startCards(C){const out=[],I=txInputs(C),add=o=>out.push({c:'',amt:0,am
   add({k:'pol'+i,c:'r',t:'這張壽險的理賠可能被算進遺產',amt:t-base,amtL:'遺產稅多',p:`${p.qk?'本人的壽險':esc(p.name||'保單')}：${c.F.filter(x=>!/^投保未滿/.test(x)).join('、')}。國稅局可能認為投保是為了少繳遺產稅，理賠不再免稅。`,calc:[['身故理賠',fmt(num(p.death))],['遺產稅（理賠不計入）',fmt(base)],['遺產稅（理賠被計入）',fmt(t)],['差額',fmt(t-base),'t']],
    how:['拿出保單，確認要保人、被保險人、受益人，以及投保時的年齡、繳費方式。','保留投保時的資金來源、健康狀況等紀錄，被查核時可以說明投保的真正目的。','之後的新保單避免同時出現高齡、躉繳、借錢繳費這些特徵。'],when:'盡快（下次會談）',law:'遺產及贈與稅法 §16 第 9 款、納稅者權利保護法 §7、財政部 109.7.1 台財稅字第 10900520520 號函（八大特徵）',nx:'下次帶保單，看投保時的年齡、繳費方式與健康狀況；是否被認定要綜合判斷。'})})}catch(e){}
  if(EP&&EP.now27.tax>0){const n=EP.now27,L=estateLiquidity(C,n.tax);
-  add({k:'est',c:L.gap?'r':'i',t:L.gap?'將來繳遺產稅，現金不夠':'將來的遺產稅',amt:n.tax,amtL:'約',p:`能馬上動用的錢約 ${fmt(L.liq)} 元${L.life?`，加上壽險理賠 ${fmt(L.life)} 元`:''}，${L.gap?`還差 ${fmt(L.gap)} 元，子女可能要賣房或借錢繳稅`:'足夠繳稅'}。`,calc:[['本人財產（不動產以市價 '+Math.round(n.ra*100)+'% 估課稅價值）',fmt(n.nw0)],I.sp?['減 配偶可分走的一半（剩餘財產分配）','−'+fmt(n.claim)]:null,['減 扣除額（配偶、子女、父母、喪葬）','−'+fmt(n.ded)],['減 免稅額（116 年起）','−'+fmt(n.ex)],['課稅的遺產',fmt(n.net)],['遺產稅（10%／15%／20%）',fmt(n.tax),'t'],['能馬上動用的錢',fmt(L.liq+L.life)]].filter(Boolean),
-   how:L.gap?[`預先準備約 ${fmt(L.gap)} 元的現金或容易變現的資產，當作繳稅的錢。`,'壽險身故受益人指定給子女，理賠可以直接拿來繳稅（避開高齡、躉繳等特徵）。','遺產稅 30 萬元以上一次繳不出來，可以申請分期（最多 18 期）或用實物抵繳。','參考下面「資產傳承的選擇」，挑適合的方式降低稅額。']:['確認每筆資產登記在誰名下、房地產的公告現值，估算會更準。','參考下面「資產傳承的選擇」，提早安排可以少繳不少稅。'],when:'長期規劃',law:'遺產及贈與稅法 §13、§17、§17-1、§30（分期、實物抵繳）',nx:'下次確認每筆資產登記在誰名下，數字會更準。'})}
+  add({k:'est',c:L.gap?'r':'i',t:L.gap?'將來繳遺產稅，現金不夠':'將來的遺產稅',amt:n.tax,amtL:'約',p:`能馬上動用的錢約 ${fmt(L.liq)} 元${L.life?`，加上壽險理賠 ${fmt(L.life)} 元`:''}，${L.gap?`還差 ${fmt(L.gap)} 元，子女可能要賣房或借錢繳稅`:'足夠繳稅'}。`,calc:[['本人財產（不動產以市價 '+Math.round(n.ra*100)+'% 估課稅價值）',fmt(n.nw0)],[I.sp?'減 配偶剩餘財產分配、扣除額、免稅額':'減 扣除額、免稅額','−'+fmt(n.claim+n.ded+n.ex)],['課稅的遺產 × 10%／15%／20%',fmt(n.tax),'t'],['能馬上動用的錢',fmt(L.liq+L.life)]],
+   how:L.gap?[`預先準備約 ${fmt(L.gap)} 元的現金或容易變現的資產，當作繳稅的錢。`,'壽險身故受益人指定給子女，理賠可以直接拿來繳稅（避開高齡、躉繳等特徵）。','遺產稅 30 萬元以上一次繳不出來，可以申請分期（最多 18 期）或用實物抵繳。','參考「資產傳承的選擇」，挑適合的方式降低稅額。']:['確認每筆資產登記在誰名下、房地產的公告現值，估算會更準。','參考「資產傳承的選擇」，提早安排可以少繳不少稅。'],when:'長期規劃',law:'遺產及贈與稅法 §13、§17、§17-1、§30（分期、實物抵繳）',nx:'下次確認每筆資產登記在誰名下，數字會更準。'})}
  const ovh=I.P[0].ov+(I.sp?I.P[1].ov:0);if(ovh>0&&!out.some(o=>o.k==='amt'))add({k:'ov',c:ovh>=1e6?'w':'i',t:ovh>=1e6?'海外所得超過 100 萬元':'海外所得還沒到 100 萬元門檻',amt:ovh>=1e6?0:1e6-ovh,amtL:'還差',p:ovh>=1e6?'全戶海外所得全數算進最低稅負；年底前賣掉帳面虧損的部位，可以抵今年的獲利。':'全家一年海外所得不到 100 萬元不用另外算稅；年底前要再賣出獲利，先算一下會不會超過。',calc:[['今年海外所得（全家）',fmt(ovh)],['門檻',fmt(1e6)]],
   how:ovh>=1e6?['年底前檢視帳面虧損的海外部位，賣出可抵今年的海外獲利（美股要在 12/30 前成交，12/31 才會交割）。','匯入對帳單後，網站會列出每檔賣出可以省多少。']:[`今年還能再實現約 ${fmt(1e6-ovh)} 元的海外獲利而不用另外算稅。`,'超過的部分可以延到明年 1 月以後再賣。'],when:`${NOWY} 年 12 月底前`,law:'所得基本稅額條例 §12',nx:'下次匯入海外券商對帳單，自動換成台幣、列出可以賣的虧損部位。'});
  if(S.plan&&S.plan.sell)add({k:'sell',c:'i',t:'賣房前先看持有多久',amt:0,p:'房地合一稅看持有時間：2 年內 45%、5 年內 35%、10 年內 20%、超過 10 年 15%；自住滿 6 年，賺 400 萬元以內免稅。晚幾天賣，稅率可能差 10 到 15 個百分點。',calc:[],
@@ -1457,37 +1456,36 @@ const calcTbl=c=>c.calc.length?`<table><tbody>${c.calc.map(r=>`<tr class="${r[2]
 const cardHtml=c=>`<div class="fc ${c.c}"><div class="h"><b>${c.t}</b>${c.amt?`<span class="num">${c.amtL?c.amtL+' ':''}${fmt(c.amt)} 元</span>`:''}</div><p>${c.p}</p>${c.calc.length||c.law||c.how.length?`<details><summary>怎麼算的、怎麼做</summary>${calcTbl(c)}${c.how.length?`<p class="nx"><b>建議做法（${c.when}）</b></p><ol class="how">${c.how.map(h=>`<li>${h}</li>`).join('')}</ol>`:''}${c.law?`<p class="lw">依據：${c.law}</p>`:''}</details>`:''}</div>`;
 const optHtml=(o,T0)=>`<div class="fc ${o.k==='keep'?'i':''} opt"><div class="h"><b>${o.t}</b>${o.save>=1?`<span class="num">遺產稅少約 ${fmt(o.save)} 元</span>`:o.k==='keep'&&T0?`<span class="num" style="color:var(--ink)">遺產稅約 ${fmt(T0)} 元</span>`:''}</div><p>${o.p}</p>${o.k==='gift'?`<p class="nx"><label>年數 <select data-gy style="width:auto;min-height:34px;display:inline-block">${[5,10,15,20].map(y=>`<option${y===o.years?' selected':''}>${y}</option>`).join('')}</select> 年</label></p>`:''}
  <details><summary>適合誰、要注意什麼</summary>${o.table?`<table><tbody>${o.table.map((r,i)=>`<tr${i?'':' class="t"'}>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`:''}${o.list?`<ul class="how">${o.list.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<p class="nx"><b>適合：</b>${o.fit}</p><p class="nx"><b>注意：</b>${o.watch}</p><p class="lw">依據：${o.law}</p></details>
- ${o.k!=='keep'?`<label class="chk" style="margin-top:4px"><input type="checkbox" data-opt="${o.k}"${((S.plan||{}).opt||{})[o.k]?' checked':''}> 想進一步了解（列入報告的行動清單）</label>`:''}</div>`;
+</div>`;
 function renderStart(C){const I=txInputs(C);drawStart(I);$('hTitle').textContent=S.title?S.title+' 財務健檢':'家庭財務健檢';const has=C.assets>0||I.P[0].salRaw>0;
  $('stA').textContent=has?fmt(C.assets):'–';$('stN').textContent=has?fmt(C.nw):'–';const liq=C.BS.filter(b=>b.liq).reduce((a,b)=>a+b.v,0);$('stL').textContent=C.assets?pc(liq/C.assets*100,0):'–';
  const CATS=['存款','台股與 ETF','海外證券','基金與債券','保單價值','不動產','公司股權','其他'],CC=['--s1','--s2','--s7','--s3','--s5','--s4','--s6','--s0'],P=CATS.map((c,i)=>[c==='台股與 ETF'||c==='基金與債券'?c:c,C.BS.filter(b=>b.cat===c).reduce((a,b)=>a+b.v,0),CC[i]]).filter(p=>p[1]>0);
  $('stBar').innerHTML=P.map(p=>`<span style="flex:${p[1]} 1 0;background:var(${p[2]})" title="${p[0]}"></span>`).join('');$('stLeg').innerHTML=P.map(p=>`<span><i style="background:var(${p[2]})"></i>${p[0]} ${pc(p[1]/(C.assets||1)*100,0)}</span>`).join('');
- if(!has){$('stOptBox').hidden=true;$('stAfter').hidden=$('stAfter2').hidden=true;$('stSum').textContent='依序回答三個步驟，這裡會即時算出這個家庭的重點：報稅可以省多少、遺產稅要準備多少、保單有沒有風險。';$('stCards').innerHTML='';$('stMoreBox').hidden=true;$('stDeep').innerHTML='';return}
- $('stAfter').hidden=$('stAfter2').hidden=false;const cards=startCards(C),sv=cards.filter(c=>!c.c&&c.amt).reduce((a,c)=>a+c.amt,0),rk=cards.filter(c=>c.c==='r'||c.c==='w').length,ill=C.BS.filter(b=>!b.liq).reduce((a,b)=>a+b.v,0);
- $('stSum').innerHTML=`${esc(S.title||'這個家庭')}的資產約 <b>${fmt(C.assets)}</b> 元，${pc(ill/(C.assets||1)*100,0)} 是房地產、保單或公司股份，不容易馬上變現。${sv?`初步找到可以省約 <b>${fmt(sv)}</b> 元的地方`:'目前沒有明顯可以省稅的地方'}${rk?`，${rk} 件事要先處理`:''}。${(()=>{const g=estateOptions(C).find(o=>o.k==='gift');return g&&g.save>=1?`若開始每年贈與子女，${g.years} 年後遺產稅可再少約 <b>${fmt(g.save)}</b> 元。`:''})()}`;
- $('stCards').innerHTML=cards.slice(0,3).map(cardHtml).join('');const rest=cards.slice(3);$('stMoreBox').hidden=!rest.length;$('stMoreSum').textContent=`還有 ${rest.length} 項`;$('stMore').innerHTML=rest.map(cardHtml).join('');
- const O=estateOptions(C),T0=O.length?O[0].tax:0;$('stOptBox').hidden=!(O.length&&(T0>0||C.assets>=3e7));$('stOpts').innerHTML=O.map(o=>optHtml(o,T0)).join('');
- const D=[['#invest','匯入海外券商對帳單：自動換成台幣，算 100 萬門檻和年底可賣的虧損部位'],['#debt','逐張填保單：檢查要保人、受益人和理賠會不會被算進遺產'],['#tax','完整報稅試算：5 種夫妻計稅方式都算一遍，含扣除額和補充保費'],['#tax','房產出售試算：房地合一稅、土地增值稅、換屋退稅'],['#overview','全家資產表與完整報告：依銀行、券商和登記人整理']];
- $('stDeep').innerHTML=D.map(([h,t])=>`<li><a href="${h}">${t}</a></li>`).join('')}
-function renderBrief(){const C=compute(),I=txInputs(C),cards=startCards(C),O=estateOptions(C),T0=O.length?O[0].tax:0,ADV=repAdv()||(advGet().name?advGet():null),d=new Date(),opt=(S.plan||{}).opt||{};renderStart(C);
+ if(!has){$('stOptBox').hidden=true;$('stAfter').hidden=true;$('stSum').textContent='依序回答三個步驟，這裡會即時算出這個家庭的 3 個重點：報稅可以省多少、遺產稅要準備多少、最需要注意的風險。';$('stCards').innerHTML='';return}
+ $('stAfter').hidden=false;const top=top3(C),ill=C.BS.filter(b=>!b.liq).reduce((a,b)=>a+b.v,0),sv=top.filter(c=>!c.c&&c.amt).reduce((a,c)=>a+c.amt,0);
+ $('stSum').innerHTML=`${esc(S.title||'這個家庭')}的資產約 <b>${fmt(C.assets)}</b> 元，${pc(ill/(C.assets||1)*100,0)} 是房地產、保單或公司股份。${sv?`報稅初步可以省約 <b>${fmt(sv)}</b> 元。`:''}`;
+ $('stCards').innerHTML=top.map(cardHtml).join('');
+ const O=opts3(C),T0=O.base;$('stOptBox').hidden=!O.list.length;$('stOptBase').textContent=T0>0?`什麼都不做，將來遺產稅約 ${fmt(T0)} 元。可以搭配使用：`:'';$('stOpts').innerHTML=O.list.map(o=>optHtml(o,T0)).join('');
+ try{const A=estateOptions(C);$('txOpts').innerHTML=A.length?A.map(o=>optHtml(o,A[0].tax)).join(''):'<p class="tag">先填資產，才能比較各種選擇。</p>'}catch(e){}}
+/* 首頁只顯示 3 項：最大的省稅、遺產稅、最大的風險（沒有就補下一項） */
+function top3(C){const all=startCards(C),used=new Set(),take=f=>{const c=all.find(x=>!used.has(x)&&f(x));if(c)used.add(c);return c};
+ const out=[take(c=>!c.c&&c.amt>0),take(c=>c.k==='est'),take(c=>c.c==='r'||c.c==='w')].filter(Boolean);
+ while(out.length<3){const c=take(()=>true);if(!c)break;out.push(c)}return out}
+function opts3(C){const A=estateOptions(C),base=A.length?A[0].tax:0;return{base,list:A.filter(o=>['gift','re','cash'].includes(o.k))}}
+function renderBrief(){const C=compute(),top=top3(C),O=opts3(C),ADV=repAdv()||(advGet().name?advGet():null),d=new Date();renderStart(C);
  const NY=NOWY+1,ORD=['現在就可以',`${NOWY} 年 12 月底前`,'盡快（下次會談）','盡快',`${NY} 年 5 月報稅時`,'每年','出售前','持續','下次會談','長期規劃'],oi=w=>{const i=ORD.indexOf(w);return i<0?ORD.length:i};
- const acts=cards.filter(c=>c.c!=='i'||c.how.length).map(c=>({w:c.when,t:c.t,a:c.amt?(c.amtL?c.amtL+' ':'')+fmt(c.amt)+' 元':''}));
- O.filter(o=>opt[o.k]).forEach(o=>acts.push({w:o.k==='gift'?'每年':'下次會談',t:'了解：'+o.t,a:o.save>=1?'遺產稅少約 '+fmt(o.save)+' 元':''}));
+ const acts=top.map(c=>({w:c.when,t:c.t,a:c.amt?(c.amtL?c.amtL+' ':'')+fmt(c.amt)+' 元':''}));
+ O.list.forEach(o=>{if(o.k==='gift'&&o.save>=1)acts.push({w:'每年',t:`每年用免稅額贈與子女（${o.years} 年）`,a:'遺產稅少約 '+fmt(o.save)+' 元'});if(o.k==='cash'&&/還差/.test(o.p))acts.push({w:'長期規劃',t:'預留繳遺產稅的現金',a:''})});
  acts.sort((a,b)=>oi(a.w)-oi(b.w));
- const tb=(rows,head,numCols)=>`<table>${head?`<thead><tr>${head.map((h,i)=>`<th${numCols&&numCols.includes(i)?' class="n"':''}>${h}</th>`).join('')}</tr></thead>`:''}<tbody>${rows.map(r=>`<tr class="${r.cls||''}">${r.map((x,i)=>`<td${numCols&&numCols.includes(i)?' class="n"':''}>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
- const cardR=c=>`<div class="rp-card ${c.c}"><div class="h"><b>${c.t}</b>${c.amt?`<span class="a">${c.amtL?c.amtL+' ':''}${fmt(c.amt)} 元</span>`:''}</div><p>${c.p}</p>${c.calc.length?tb(c.calc.map(r=>{const x=[r[0],r[1]];x.cls=r[2]||'';return x}),null,[1]):''}${c.how.length?`<p><b>建議做法</b>（${c.when}）</p><ol>${c.how.map(h=>`<li>${h}</li>`).join('')}</ol>`:''}${c.law?`<p class="rp-n">依據：${c.law}</p>`:''}</div>`;
- const optR=o=>`<div class="rp-card ${o.k==='keep'?'i':''}"><div class="h"><b>${o.t}${opt[o.k]?'<span class="rp-tag">有興趣</span>':''}</b>${o.save>=1?`<span class="a">遺產稅少約 ${fmt(o.save)} 元</span>`:''}</div><p>${o.p}</p>${o.table?tb(o.table.slice(1),o.table[0]):''}${o.list?`<ul>${o.list.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<p><b>適合：</b>${o.fit}</p><p><b>注意：</b>${o.watch}</p><p class="rp-n">依據：${o.law}</p></div>`;
- const CATS=['存款','台股與 ETF','海外證券','基金與債券','保單價值','不動產','公司股權','其他'],cv=c=>C.BS.filter(b=>b.cat===c).reduce((a,b)=>a+b.v,0);
- const prep=['今年的薪資扣繳憑單、去年的綜合所得稅核定通知書',(S.ovs.accts||[]).length||I.P[0].ov+I.P[1].ov>0||cv('海外證券')>0?'海外券商、複委託的年度對帳單（CSV 或 Excel）':'',(S.policies||[]).length?'所有保單（要保人、被保險人、受益人、投保日期、繳費方式）':'',cv('不動產')>0?'房屋權狀、買賣契約，以及地價稅單、房屋稅單（上面有公告現值）':'',cv('公司股權')>0?'公司最近一期的財務報表與股東名冊':'',S.loans.length?'房貸、信貸的餘額與利率':'','保險費、醫療費、捐贈、房租等收據（列舉扣除用）'].filter(Boolean);
- let h=`<div class="rp-head"><div><div class="rp-k">家庭財務健檢報告</div><h1>${esc(S.title||'')}${S.title?' ':''}財務健檢</h1></div><div class="rp-d">${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}${ADV?`<br>顧問：${esc(ADV.name)}${ADV.title?' '+esc(ADV.title):''}${ADV.org?'｜'+esc(ADV.org):''}${ADV.phone?'<br>'+esc(ADV.phone):''}`:''}</div></div>
+ const tb=(rows,head,nc)=>`<table>${head?`<thead><tr>${head.map((h,i)=>`<th${nc&&nc.includes(i)?' class="n"':''}>${h}</th>`).join('')}</tr></thead>`:''}<tbody>${rows.map(r=>`<tr class="${r.cls||''}">${r.map((x,i)=>`<td${nc&&nc.includes(i)?' class="n"':''}>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ const cardR=(c,n)=>`<div class="rp-card ${c.c}"><div class="h"><b>${n}. ${c.t}</b>${c.amt?`<span class="a">${c.amtL?c.amtL+' ':''}${fmt(c.amt)} 元</span>`:''}</div><p>${c.p}</p>${c.calc.length?tb(c.calc.map(r=>{const x=[r[0],r[1]];x.cls=r[2]||'';return x}),null,[1]):''}${c.how.length?`<p><b>建議做法</b>（${c.when}）</p><ol>${c.how.map(h=>`<li>${h}</li>`).join('')}</ol>`:''}${c.law?`<p class="rp-n">依據：${c.law}</p>`:''}</div>`;
+ let h=`<div class="rp-head"><div><div class="rp-k">家庭財務健檢</div><h1>${esc(S.title||'')}${S.title?' ':''}財務健檢</h1></div><div class="rp-d">${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}${ADV?`<br>顧問：${esc(ADV.name)}${ADV.title?' '+esc(ADV.title):''}${ADV.org?'｜'+esc(ADV.org):''}${ADV.phone?'<br>'+esc(ADV.phone):''}`:''}</div></div>
  <div class="rp-kpi" style="grid-template-columns:repeat(3,1fr)">${[['全家資產',$('stA').textContent],['淨資產',$('stN').textContent],['能馬上動用',$('stL').textContent]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
  <p class="rp-sum">${$('stSum').innerHTML}</p>`;
- h+=`<section class="rp-sec"><h2>一、建議你這樣做</h2>${acts.length?tb(acts.map(a=>[a.w,a.t,a.a]),['時間','要做的事','預估效益'],[2]):'<p>目前沒有需要調整的項目。</p>'}<p class="rp-n">金額為依目前填寫資料的估算，每一項的算式與做法在下一節。</p></section>`;
- if(cards.length)h+=`<section class="rp-sec"><h2>二、詳細分析與做法</h2>${cards.map(cardR).join('')}</section>`;
- if(O.length&&(T0>0||C.assets>=3e7))h+=`<section class="rp-sec"><h2>三、資產傳承的選擇</h2><p>將來資產怎麼交給下一代，有下面幾種做法，可以搭配使用。</p>${tb(O.map(o=>[o.t,o.tax!=null?fmt(o.tax):'—',o.save>=1?fmt(o.save):o.k==='keep'?'基準':'見說明']),['選擇','預估遺產稅','比不做少繳'],[1,2])}${O.map(optR).join('')}</section>`;
- const cr=CATS.map(c=>[c,cv(c)]).filter(x=>x[1]>0);if(cr.length)h+=`<section class="rp-sec"><h2>${O.length&&(T0>0||C.assets>=3e7)?'四':'三'}、全家資產概況</h2>${tb([...cr.map(([c,v])=>[c,fmt(v),pc(v/(C.assets||1)*100,0),['存款','台股與 ETF','海外證券','基金與債券'].includes(c)?'可以':'不容易']),Object.assign(['合計',fmt(C.assets),'100%',''],{cls:'t'}),...(C.liab?[['負債','−'+fmt(C.liab),'',''],Object.assign(['淨資產',fmt(C.nw),'',''],{cls:'t'})]:[])],['類別','金額（元）','佔比','能否馬上動用'],[1,2])}</section>`;
- h+=`<section class="rp-sec"><h2>下次會談請準備</h2><ul class="rp-chk">${prep.map(x=>`<li>${x}</li>`).join('')}</ul></section>`;
- h+=`<section class="rp-foot"><h2>說明</h2><p>本報告依會談時填寫的概估數字，以 115 年度稅法與 116 年起的遺產及贈與稅免稅額試算；不動產以市價 ${Math.round(reRatio()*100)}% 估算公告現值。內容只做計算與呈現，不構成投資、稅務或法律建議，也不推薦任何金融商品；實際稅額以國稅局核定為準，重大決定請洽會計師或律師。資料只存在使用者自己的裝置。</p>${ADV?`<p>聯絡顧問：${esc(ADV.name)}${ADV.title?'（'+esc(ADV.title)+'）':''}${ADV.org?'，'+esc(ADV.org):''}${ADV.phone?'，電話 '+esc(ADV.phone):''}${ADV.mail?'，'+esc(ADV.mail):''}</p>`:''}</section>`;
+ h+=`<section class="rp-sec"><h2>建議你這樣做</h2>${acts.length?tb(acts.map(a=>[a.w,a.t,a.a]),['時間','要做的事','預估效益'],[2]):'<p>目前沒有需要調整的項目。</p>'}</section>`;
+ if(O.list.length)h+=`<section class="rp-sec"><h2>資產傳承的選擇</h2>${tb([['什麼都不做（基準）',fmt(O.base),'—'],...O.list.map(o=>[o.t,o.tax!=null?fmt(o.tax):'—',o.save>=1?fmt(o.save):o.k==='re'?'房地產通常繼承較省':o.k==='cash'?(/還差/.test(o.p)?'需準備現金':'目前足夠'):'—'])],['選擇','預估遺產稅','效果'],[1])}<p class="rp-n">房地產生前贈與要繳土地增值稅與 6% 契稅，繼承則免（土地稅法 §28、契稅條例 §3）。</p></section>`;
+ if(top.length)h+=`<section class="rp-sec"><div class="rp-keep"><h2>3 項重點的算式與做法</h2>${cardR(top[0],1)}</div>${top.slice(1).map((c,i)=>cardR(c,i+2)).join('')}</section>`;
+ h+=`<section class="rp-foot"><p>本報告依會談時填寫的概估數字，以 115 年度稅法與 116 年起的遺產及贈與稅免稅額試算，不動產以市價 ${Math.round(reRatio()*100)}% 估算公告現值。只做計算與呈現，不構成投資、稅務或法律建議，也不推薦任何金融商品；實際稅額以國稅局核定為準。資料只存在使用者自己的裝置。${ADV?`　聯絡顧問：${esc(ADV.name)}${ADV.phone?'，'+esc(ADV.phone):''}${ADV.mail?'，'+esc(ADV.mail):''}`:''}</p></section>`;
  $('report').innerHTML=h;return h}
 const safeName=t=>String(t||'').replace(/[^\p{L}\p{N} ._-]/gu,'').trim();
 const demoReset=()=>{if(S.demo){S=clone(BLANK);DATAV++;drawAll()}};
@@ -1500,7 +1498,7 @@ document.querySelectorAll('.steps [data-step]').forEach(b=>b.onclick=()=>goStep(
 $('stPrev').onclick=()=>goStep(stStep-1);
 $('stNext').onclick=()=>{if(stStep<3)goStep(stStep+1);else $('stRes').scrollIntoView({behavior:'smooth'})};
 $('stPrint').onclick=()=>makePdf(renderBrief(),`${safeName(S.title)||'財務健檢'} 健檢報告 ${today()}.pdf`,$('stMsg'));
-document.addEventListener('change',e=>{const t=e.target;if(t.matches('[data-gy]')){S.plan=S.plan||{};S.plan.gy=num(t.value);sync()}else if(t.matches('[data-opt]')){S.plan=S.plan||{};S.plan.opt=S.plan.opt||{};S.plan.opt[t.dataset.opt]=t.checked;sync()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.matches('[data-gy]')){S.plan=S.plan||{};S.plan.gy=num(t.value);sync()}});
 
 /* 建議執行狀態 */
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.trk==null)return;S.track=S.track||{};const id=t.dataset.trk;if(t.value)S.track[id]={st:t.value,d:today(),amt:num(t.dataset.amt),title:t.dataset.title,kind:t.dataset.kind};else delete S.track[id];sync()});
