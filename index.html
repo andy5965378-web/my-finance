@@ -235,9 +235,9 @@ details{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;alig
   </div>
   <div id="liveBox" style="display:none;margin-top:16px;background:var(--card);border-radius:10px;padding:14px;max-width:720px">
     <label class="lab" for="wUrl">即時報價轉接網址（Cloudflare Worker）</label>
-    <input id="wUrl" placeholder="https://xxxx.workers.dev" autocomplete="off">
-    <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="liveOn"> 交易時間（週一至週五 9:00–13:30）每 5 秒更新一次</label>
-    <p class="tag">沒有設定時，網站使用每個交易日收盤後自動更新的收盤價。即時報價僅供個人查看。</p>
+    <input id="wUrl" placeholder="https://twse-quote.andy5965378.workers.dev" autocomplete="off">
+    <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="liveOn"> 交易時間（週一至週五 9:00–13:30）每秒更新一次</label>
+    <p class="tag">預設開啟，網址留空即使用內建轉接。關閉後改用每個交易日收盤後更新的收盤價。證交所的即時資料每幾秒才更新一次，所以數字不一定每秒都會變。即時報價僅供個人查看。</p>
   </div>
 
   <div class="sum" aria-live="polite">
@@ -318,7 +318,7 @@ const DEMO={salary:110000,bonus:240000,otherInc:0,cash:600000,income:900000,newC
  loans:[{type:"房貸",name:"自住房貸",bal:9000000,rate:2.2,months:336,grace:0,method:"本息",inv:false},{type:"信貸",name:"信貸",bal:500000,rate:3.5,months:60,grace:0,method:"本息",inv:true}],
  pledges:[{name:"券商不限用途",type:"不限用途",loan:600000,rate:2.8,thr:130}],
  rows:[{sym:"0050",sh:20000,avg:60,div:12000,pl:0},{sym:"00878",sh:15000,avg:25,div:18000,pl:-1},{sym:"00631L",sh:10000,avg:30,div:0,pl:-1},{sym:"2330",sh:300,avg:1000,div:3600,pl:0},{sym:"00662",sh:18000,avg:21,div:0,pl:-1}]};
-const BLANK={salary:0,bonus:0,otherInc:0,cash:0,demo:false,expenses:[],assets:[],loans:[],pledges:[],rows:[],liveUrl:'',live:false};
+const BLANK={salary:0,bonus:0,otherInc:0,cash:0,demo:false,expenses:[],assets:[],loans:[],pledges:[],rows:[],liveUrl:'',liveOff:false};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=clone(DEMO);
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.rows){S={...clone(BLANK),...s};S.rows=S.rows.map(r=>r.sh!=null?r:{sym:r.sym,sh:0,avg:0,div:0,pl:r.pl??-1,mv:r.mv||0})}custom=JSON.parse(localStorage.getItem(KEY+'.c')||'{}')}catch(e){}
@@ -489,9 +489,9 @@ function renderPort(C){
   <td ${G('perf')}><span class="l1">${fmt(num(r.div))}</span></td></tr>`}).join('');
  $('pf').innerHTML=head+'<tbody>'+(body||'<tr><td colspan="10" class="tag">還沒有持股。按「編輯持股」新增。</td></tr>')+'</tbody>';
  R.forEach(x=>{if(x.q.c&&x.q.price!=null)PREV[x.q.c]=x.q.price});
- const live=Object.keys(LIVE).length&&S.live&&LIVET;
+ const live=Object.keys(LIVE).length&&liveOn()&&LIVET;
  $('qs').classList.toggle('live',!!live);
- $('qsText').textContent=live?`即時報價・更新 ${LIVET}`:(PRICES?`收盤價・${PDATE}${S.live&&S.liveUrl?(marketOpen()?'（即時報價連線中…）':'（非交易時間）'):''}`:'尚未載入報價，暫以平均成本計算');
+ $('qsText').textContent=live?`即時報價・更新 ${LIVET}`:(PRICES?`收盤價・${PDATE}${liveOn()?(marketOpen()?'（即時報價連線中…）':'（非交易時間）'):''}`:'尚未載入報價，暫以平均成本計算');
 }
 
 /* ---------- events ---------- */
@@ -524,17 +524,18 @@ $('cSave').onclick=()=>{const m=$('cCode').value.trim().match(/^([0-9A-Za-z]+)\s
 document.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{seg=b.dataset.seg;document.querySelectorAll('[data-seg]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('bEdit').onclick=()=>{const o=$('edit').style.display!=='block';$('edit').style.display=o?'block':'none';$('bEdit').setAttribute('aria-expanded',o);$('bEdit').textContent=o?'完成編輯':'編輯持股'};
 $('bLive').onclick=()=>{const b=$('liveBox');b.style.display=b.style.display==='block'?'none':'block'};
-$('wUrl').value=S.liveUrl||'';$('liveOn').checked=!!S.live;
+const LIVE_DEFAULT='https://twse-quote.andy5965378.workers.dev';const liveOn=()=>!S.liveOff;const liveUrl=()=>S.liveUrl||LIVE_DEFAULT;
+$('wUrl').value=S.liveUrl||'';$('liveOn').checked=liveOn();
 $('wUrl').addEventListener('change',e=>{S.liveUrl=e.target.value.trim().replace(/\/+$/,'');save();poll()});
-$('liveOn').addEventListener('change',e=>{S.live=e.target.checked;save();if(!S.live){LIVE={};LIVET=null}render();poll()});
+$('liveOn').addEventListener('change',e=>{S.liveOff=!e.target.checked;save();if(S.liveOff){LIVE={};LIVET=null}render();poll()});
 function twNow(){const d=new Date(Date.now()+8*3600e3);return{day:d.getUTCDay(),m:d.getUTCHours()*60+d.getUTCMinutes(),s:d.toISOString().slice(11,19)}}
 function marketOpen(){const t=twNow();return t.day>=1&&t.day<=5&&t.m>=9*60&&t.m<=13*60+35}
 let polling=false;
-async function poll(){if(polling||!S.live||!S.liveUrl||!marketOpen())return;const codes=[...new Set(S.rows.map(r=>codeOf(r.sym)).filter(Boolean))];if(!codes.length)return;
- polling=true;try{const r=await fetch(`${S.liveUrl}?codes=${codes.join(',')}`,{cache:'no-store'});const d=await r.json();
+async function poll(){if(polling||!liveOn()||!marketOpen())return;const codes=[...new Set(S.rows.map(r=>codeOf(r.sym)).filter(Boolean))];if(!codes.length)return;
+ polling=true;try{const r=await fetch(`${liveUrl()}?codes=${codes.join(',')}`,{cache:'no-store'});const d=await r.json();
   (Array.isArray(d)?d:[]).forEach(q=>{if(q&&q.c)LIVE[q.c]={z:typeof q.z==='number'?q.z:null,y:typeof q.y==='number'?q.y:null,n:q.n||''}});LIVET=twNow().s;render()}
  catch(err){$('qsText').textContent='即時報價連線失敗，顯示收盤價。請確認轉接網址。'}finally{polling=false}}
-setInterval(poll,5000);
+setInterval(poll,1000);
 fetch('data/prices.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.p)return;PRICES=d.p;PDATE=d.date;for(const c in d.p){const n=d.p[c][0];if(n&&!NAME2CODE[n])NAME2CODE[n]=c}render();poll()}).catch(()=>{render()});
 const VIEWS=['overview','cashflow','debt','pledge','invest'];
 function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'overview';VIEWS.forEach(x=>{$('v-'+x).classList.toggle('on',x===v)});document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)&&a.setAttribute('aria-current','page'))}
