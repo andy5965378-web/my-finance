@@ -31,31 +31,35 @@ export default {
     const exCh = codes.flatMap(c => [`tse_${c}.tw`, `otc_${c}.tw`]).join('|');
     const api = `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=${encodeURIComponent(exCh)}&json=1&delay=0&_=${Date.now()}`;
 
-    try {
-      const r = await fetch(api, {
-        headers: {
-          'user-agent': 'Mozilla/5.0',
-          'referer': 'https://mis.twse.com.tw/stock/fibest.jsp',
-          'accept': 'application/json',
-        },
-      });
-      const d = await r.json();
-      const num = v => { const x = parseFloat(String(v ?? '').split('_')[0]); return isFinite(x) && x > 0 ? x : null; };
-      const out = (d.msgArray || []).filter(m => m.c).map(m => {
-        // z = 最近成交價；尚未成交時為 '-'，改用最佳買價/賣價的中間值
-        let z = num(m.z);
-        if (z == null) {
-          const b = num(m.b), a = num(m.a);
-          z = b && a ? Math.round((a + b) / 2 * 100) / 100 : (b || a);
-        }
-        return { c: m.c, n: m.n, z, y: num(m.y), t: m.t || '' };
-      });
-      const body = JSON.stringify(out);
-      CACHE.set(key, { at: Date.now(), body });
-      if (CACHE.size > 200) CACHE.delete(CACHE.keys().next().value);
-      return new Response(body, { headers: cors });
-    } catch (e) {
-      return new Response(JSON.stringify({ error: 'upstream' }), { status: 502, headers: cors });
+    const num = v => { const x = parseFloat(String(v ?? '').split('_')[0]); return isFinite(x) && x > 0 ? x : null; };
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const r = await fetch(attempt ? api + '1' : api, {
+          headers: {
+            'user-agent': 'Mozilla/5.0',
+            'referer': 'https://mis.twse.com.tw/stock/fibest.jsp',
+            'accept': 'application/json',
+          },
+        });
+        const d = await r.json();
+        if (!Array.isArray(d.msgArray)) throw new Error('no data');
+        const out = d.msgArray.filter(m => m.c).map(m => {
+          // z = 最近成交價；尚未成交時為 '-'，改用最佳買價/賣價的中間值
+          let z = num(m.z);
+          if (z == null) {
+            const b = num(m.b), a = num(m.a);
+            z = b && a ? Math.round((a + b) / 2 * 100) / 100 : (b || a);
+          }
+          return { c: m.c, n: m.n, z, y: num(m.y), t: m.t || '' };
+        });
+        const body = JSON.stringify(out);
+        CACHE.set(key, { at: Date.now(), body });
+        if (CACHE.size > 200) CACHE.delete(CACHE.keys().next().value);
+        return new Response(body, { headers: cors });
+      } catch (e) { /* 重試一次 */ }
     }
+    // 證交所暫時沒回應：30 秒內有舊資料就先回傳舊資料
+    if (hit && Date.now() - hit.at < 30000) return new Response(hit.body, { headers: cors });
+    return new Response(JSON.stringify({ error: 'upstream' }), { status: 502, headers: cors });
   },
 };

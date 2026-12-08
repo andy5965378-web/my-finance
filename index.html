@@ -533,8 +533,8 @@ function marketOpen(){const t=twNow();return t.day>=1&&t.day<=5&&t.m>=9*60&&t.m<
 let polling=false;
 async function poll(){if(polling||!liveOn()||!marketOpen())return;const codes=[...new Set(S.rows.map(r=>codeOf(r.sym)).filter(Boolean))];if(!codes.length)return;
  polling=true;try{const r=await fetch(`${liveUrl()}?codes=${codes.join(',')}`,{cache:'no-store'});const d=await r.json();
-  (Array.isArray(d)?d:[]).forEach(q=>{if(q&&q.c)LIVE[q.c]={z:typeof q.z==='number'?q.z:null,y:typeof q.y==='number'?q.y:null,n:q.n||''}});LIVET=twNow().s;render()}
- catch(err){$('qsText').textContent='即時報價連線失敗，顯示收盤價。請確認轉接網址。'}finally{polling=false}}
+  if(!Array.isArray(d))return;d.forEach(q=>{if(q&&q.c)LIVE[q.c]={z:typeof q.z==='number'?q.z:null,y:typeof q.y==='number'?q.y:null,n:q.n||''}});LIVET=twNow().s;render()}
+ catch(err){if(!LIVET)$('qsText').textContent='即時報價暫時連不上，先顯示收盤價。'}finally{polling=false}}
 setInterval(poll,1000);
 fetch('data/prices.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.p)return;PRICES=d.p;PDATE=d.date;for(const c in d.p){const n=d.p[c][0];if(n&&!NAME2CODE[n])NAME2CODE[n]=c}render();poll()}).catch(()=>{render()});
 const VIEWS=['overview','cashflow','debt','pledge','invest'];

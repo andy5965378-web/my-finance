@@ -5,4 +5,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for i in 1 2 3 4; do curl -sS -m 20 -w "  [%{time_total}s]\n" -H "Origin: https://andy5965378-web.github.io" "https://twse-quote.andy5965378.workers.dev/?codes=0050,2330,00662"; sleep 0.7; done
+          for i in 1 2 3 4 5 6 7 8; do curl -sS -m 20 -w "  [%{time_total}s]\n" -H "Origin: https://andy5965378-web.github.io" "https://twse-quote.andy5965378.workers.dev/?codes=0050,2330,00662"; sleep 1; done
