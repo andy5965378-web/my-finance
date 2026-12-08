@@ -36,6 +36,9 @@ jobs:
       - name: 更新股利資料
         continue-on-error: true
         run: python scraper/dividends.py
+      - name: 更新匯率
+        continue-on-error: true
+        run: python scraper/fx.py
       - name: 抓取持股
         id: scrape
         continue-on-error: true
