@@ -58,11 +58,11 @@ dialog{border:0;border-radius:12px;padding:20px;max-width:min(680px,94vw);backgr
 </style>
 <header class="band"><div class="wrap">
   <h1 id="hTitle">家庭財務健檢</h1>
-  <p class="sub">把散在各家銀行、券商、保單和房產的資料放在同一頁：全家資產有多少、怎麼報稅最省、海外所得會不會超過門檻、遺產稅要準備多少現金。每個數字都附法條出處，可以交給會計師核對。<b>資料只存在你這台裝置，不會上傳，任何人（包括推薦你使用的顧問）都看不到。</b></p>
+  <p class="sub">15 分鐘看清楚全家資產、報稅能省多少、遺產稅要準備多少。<b>資料只存在這台裝置，不會上傳，推薦你使用的顧問也看不到。</b></p>
   <div id="advBanner" class="advbanner" hidden></div>
-  <div class="tools">
-    <a class="btnlike2 pri" href="#start" id="bQuick">初次健檢（15 分鐘）</a><button id="bDemo">載入範例</button><button data-report>產生規劃報告（PDF）</button><button id="bSaveEnc">下載加密備份</button><label class="btnlike2">開啟備份<input type="file" id="bkFile" accept=".json,.txt,application/json" hidden></label><button id="bClear">全部清空</button><button id="bAdvMode" aria-expanded="false">顧問專區</button>
-  </div>
+  <details class="hmore"><summary>更多功能</summary><div class="tools">
+    <button id="bDemo">看範例</button><button data-report>完整報告（PDF）</button><button id="bSaveEnc">下載加密備份</button><label class="btnlike2">開啟備份<input type="file" id="bkFile" accept=".json,.txt,application/json" hidden></label><button id="bClear">全部清空</button><button id="bAdvMode" aria-expanded="false">顧問專區</button>
+  </div></details>
   <p class="tag" id="bkMsg" role="status"></p>
   <div id="advBar" class="advbar" style="display:none">
     <p style="margin:0;flex-basis:100%"><b>給理專、保險顧問使用</b>　填好你的資訊，產生專屬連結傳給客戶。客戶用自己的手機打開，資料只存在客戶的裝置；報告上會顯示你的聯絡方式。你不需要、也不會保存客戶的財務資料。</p>
@@ -146,66 +146,95 @@ dialog{border:0;border-radius:12px;padding:20px;max-width:min(680px,94vw);backgr
 </style>
 <main>
 <style>
-.st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
+.st{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:32px;align-items:start}
 @media(max-width:980px){.st{grid-template-columns:minmax(0,1fr)}}
 .st .res{position:sticky;top:12px}@media(max-width:980px){.st .res{position:static}}
-.stf fieldset{border:0;padding:0;margin:0 0 6px}.stf legend{font-size:17px;font-weight:700;padding:0;margin:16px 0 8px}
-.stf .g3{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 12px}
-.stf .lab small{color:var(--mute)}.stf .chks{display:flex;flex-wrap:wrap;gap:4px 18px}
-.st .sum1{font-size:17px;margin:0 0 12px;max-width:62ch}
-.fc{background:var(--card);border-radius:10px;padding:14px 16px;margin-bottom:10px;border-left:4px solid var(--good)}.fc.r{border-left-color:var(--bad)}.fc.w{border-left-color:var(--warn)}.fc.i{border-left-color:var(--s1)}
-.fc .h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}.fc .h b{font-size:16px}.fc .h .num{font-size:20px;font-weight:700}
-.fc p{margin:4px 0 0;font-size:14.5px}.fc .nx{color:var(--ink)}.fc small{display:block;margin-top:6px;font-size:12.5px;color:var(--mute)}
-.mjump{display:none;margin:-6px 0 4px}@media(max-width:980px){.mjump{display:block}}
-.deep{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px}.deep a{color:inherit}
-.stk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}.stk>div{background:var(--card);border-radius:10px;padding:10px 12px}.stk span{display:block;font-size:12.5px;color:var(--mute)}.stk b{font-size:clamp(18px,2.6vw,24px)}
+.steps{display:flex;gap:6px;margin:0 0 14px;padding:0;list-style:none}.steps li{flex:1}.steps button{width:100%;min-height:40px;border:0;border-bottom:3px solid var(--line);border-radius:0;color:var(--mute);font-size:15px;padding:0 4px;text-align:start}.steps button[aria-current=step]{border-bottom-color:var(--acc);color:var(--ink);font-weight:700}
+.stf fieldset{border:0;padding:0;margin:0}.stf fieldset[hidden]{display:none}.stf legend{font-size:19px;font-weight:700;padding:0;margin:0 0 4px}
+.stf .q{margin:14px 0 0}.stf .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}@media(max-width:480px){.stf .g2{grid-template-columns:minmax(0,1fr)}}
+.stf .tg{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;font-weight:500}
+.stf .grp{margin:4px 0 0 32px;padding-left:12px;border-left:2px solid var(--line)}.stf .grp[hidden]{display:none}
+.stf .chks{display:flex;flex-wrap:wrap;gap:0 18px}.stf .lab small{color:var(--mute)}
+.seg2{display:inline-flex;gap:4px;background:var(--card);padding:4px;border-radius:10px}.seg2 button{border:0;min-height:38px;border-radius:8px;padding:0 16px}.seg2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stnav{display:flex;gap:8px;margin-top:20px}.stnav .pri{margin-left:auto}
+.st .sum1{font-size:16px;margin:10px 0 14px;max-width:62ch}
+.stk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stk>div{background:var(--card);border-radius:10px;padding:10px 12px}.stk span{display:block;font-size:12.5px;color:var(--mute)}.stk b{font-size:clamp(18px,2.6vw,24px)}
+.fc{background:var(--card);border-radius:10px;padding:12px 16px;margin-bottom:10px;border-left:4px solid var(--good)}.fc.r{border-left-color:var(--bad)}.fc.w{border-left-color:var(--warn)}.fc.i{border-left-color:var(--s1)}
+.fc .h{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;align-items:baseline}.fc .h b{font-size:16px}.fc .h .num{font-size:22px;font-weight:700;white-space:nowrap}.fc.r .h .num{color:var(--bad)}.fc:not(.r):not(.w):not(.i) .h .num{color:var(--good)}
+.fc>p{margin:4px 0 0;font-size:14.5px}.fc details{margin-top:6px}.fc summary{min-height:36px;font-size:14px}
+.fc table{font-size:14px;margin:2px 0 6px}.fc td{padding:4px 6px;border-bottom:1px solid var(--line)}.fc td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.fc tr.t td{font-weight:700}
+.fc .lw{font-size:12.5px;color:var(--mute);margin:4px 0 0}.fc .nx{font-size:14px;margin:4px 0 0}
+.more>summary{font-size:15px;color:var(--ink)}
+.deep{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:14.5px}.deep a{color:inherit}
+.trust{font-size:13px;color:var(--mute);margin:12px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:8px}
+body[data-view=start] nav.tabs{display:none}
+.hmore{margin-top:10px}.hmore>summary{display:inline-flex;min-height:38px;font-size:14px;color:var(--mute)}.hmore .tools{margin-top:4px}
 </style>
 <section class="view band" id="v-start"><div class="wrap">
-  <h2>初次健檢（約 15 分鐘）</h2>
-  <p class="sub">先填大概的數字，不知道就空白。右邊會即時列出找到的重點，每一項都附金額和法條。之後要細算，到其他分頁補資料就好，這裡填的不必重打。<span class="tag">綠色數字是其他分頁已經有的明細。</span></p><p class="mjump"><a href="#stRes">填完往下看初步發現 ↓</a></p>
   <div class="st">
   <form class="stf" id="stForm" onsubmit="return false">
-    <fieldset><legend>1. 家庭</legend><div class="g3">
-      <div><label class="lab" for="in_title">稱呼（報告抬頭）</label><input id="in_title" data-in="title" placeholder="例如：王先生家庭"></div>
-      <div><label class="lab" for="in_age">本人年齡</label><input id="in_age" data-in="age" class="num" inputmode="numeric"></div>
-      <label class="chk"><input type="checkbox" data-in="spouse"> 已婚（同一申報戶）</label>
-      <div><label class="lab" for="in_kids">未成年子女</label><input id="in_kids" data-in="kids" class="num" inputmode="numeric"></div>
-      <div><label class="lab" for="in_adult">已成年子女</label><input id="in_adult" data-in="adult" class="num" inputmode="numeric"></div>
-      <div><label class="lab" for="in_par">扶養 70 歲以上長輩</label><input id="in_par" data-in="par70" class="num" inputmode="numeric"></div>
-    </div></fieldset>
-    <fieldset><legend>2. 一年的收入</legend><div class="g3">
-      <div><label class="lab" for="in_inc0">本人薪資（含年終）</label><input id="in_inc0" data-in="inc0" class="num" inputmode="numeric"></div>
-      <div><label class="lab" for="in_inc1">配偶薪資（含年終）</label><input id="in_inc1" data-in="inc1" class="num" inputmode="numeric"></div>
-      <div><label class="lab" for="in_div">全家國內股利</label><input id="in_div" data-in="div" class="num" inputmode="numeric"></div>
-      <div><label class="lab" for="in_int">全家存款利息</label><input id="in_int" data-in="int" class="num" inputmode="numeric"></div>
-      <div><label class="lab" for="in_ov">海外所得 <small>（今年的海外獲利＋配息＋利息）</small></label><input id="in_ov" data-in="ov" class="num" inputmode="numeric"></div>
-      <div><label class="lab" for="in_rent">每月租金收入</label><input id="in_rent" data-in="rent" class="num" inputmode="numeric"></div>
-    </div></fieldset>
-    <fieldset><legend>3. 資產與負債（大概的市值）</legend><div class="g3">
-      <div><label class="lab" for="in_dep">存款（含外幣）</label><input id="in_dep" data-in="dep" class="num" inputmode="numeric"></div>
-      <div><label class="lab" for="in_fin">基金、債券、台股</label><input id="in_fin" data-in="fin" class="num" inputmode="numeric"></div>
-      <div><label class="lab" for="in_ovs">海外券商、複委託</label><input id="in_ovs" data-in="ovs" class="num" inputmode="numeric"></div>
-      <div><label class="lab" for="in_home">自住房屋</label><input id="in_home" data-in="home" class="num" inputmode="numeric"></div>
-      <div><label class="lab" for="in_re">其他房地產</label><input id="in_re" data-in="re" class="num" inputmode="numeric"></div>
-      <div><label class="lab" for="in_co">公司股權、未上市股票</label><input id="in_co" data-in="co" class="num" inputmode="numeric"></div>
-      <div><label class="lab" for="in_mort">房貸與其他貸款餘額</label><input id="in_mort" data-in="mort" class="num" inputmode="numeric"></div>
-    </div></fieldset>
-    <fieldset><legend>4. 保單與打算</legend><div class="g3">
-      <div><label class="lab" for="in_life">本人身故保險金合計</label><input id="in_life" data-in="life" class="num" inputmode="numeric"></div>
-    </div>
-      <p class="lab" style="margin:10px 0 2px">本人的壽險裡有沒有（可複選）</p>
-      <div class="chks"><label class="chk"><input type="checkbox" data-in="f_lump"> 一次繳清（躉繳）</label><label class="chk"><input type="checkbox" data-in="f_old"> 70 歲以後才投保</label><label class="chk"><input type="checkbox" data-in="f_sick"> 投保時已有重大疾病</label><label class="chk"><input type="checkbox" data-in="f_loan"> 借錢繳保費</label></div>
-      <div class="chks"><label class="chk"><input type="checkbox" data-in="sell"> 未來 2 年可能賣房地產</label><label class="chk"><input type="checkbox" data-in="gift"> 想逐步把資產移轉給子女</label></div>
+    <ol class="steps" aria-label="步驟"><li><button type="button" data-step="1">1 家庭</button></li><li><button type="button" data-step="2">2 收入與存款</button></li><li><button type="button" data-step="3">3 房產與保單</button></li></ol>
+    <fieldset data-sp="1"><legend>先認識這個家庭</legend>
+      <div class="g2 q">
+        <div><label class="lab" for="in_title">怎麼稱呼（印在摘要上）</label><input id="in_title" data-in="title" placeholder="例如：王先生家庭"></div>
+        <div><label class="lab" for="in_age">本人年齡</label><input id="in_age" data-in="age" class="num" inputmode="numeric"></div>
+      </div>
+      <label class="tg"><input type="checkbox" data-in="spouse" data-tg="sp"> 已婚</label>
+      <div class="g2 q">
+        <div><label class="lab" for="in_kids">未成年子女（人）</label><input id="in_kids" data-in="kids" class="num" inputmode="numeric"></div>
+        <div><label class="lab" for="in_adult">已成年子女（人）</label><input id="in_adult" data-in="adult" class="num" inputmode="numeric"></div>
+      </div>
+      <label class="tg"><input type="checkbox" data-tg="par"> 有扶養 70 歲以上的長輩</label>
+      <div class="grp" data-grp="par"><div class="g2"><div><label class="lab" for="in_par">幾位</label><input id="in_par" data-in="par70" class="num" inputmode="numeric"></div></div></div>
     </fieldset>
-    <p class="note">「初次健檢」填的數字會變成各分頁裡標示「初次健檢」的概估資料。之後補上明細（例如匯入海外對帳單、逐筆填資產），刪掉對應的概估那筆即可，避免重複計算。</p>
+    <fieldset data-sp="2" hidden><legend>收入與存款（一年、大概的數字）</legend>
+      <div class="g2 q">
+        <div><label class="lab" for="in_inc0">本人薪資（含年終）</label><input id="in_inc0" data-in="inc0" class="num" inputmode="numeric"></div>
+        <div class="grp0" data-grp="sp"><label class="lab" for="in_inc1">配偶薪資（含年終）</label><input id="in_inc1" data-in="inc1" class="num" inputmode="numeric"></div>
+        <div><label class="lab" for="in_dep">存款（含外幣）</label><input id="in_dep" data-in="dep" class="num" inputmode="numeric"></div>
+        <div><label class="lab" for="in_fin">基金、債券、台股的市值</label><input id="in_fin" data-in="fin" class="num" inputmode="numeric"></div>
+      </div>
+      <label class="tg"><input type="checkbox" data-tg="div"> 有領股利或存款利息</label>
+      <div class="grp" data-grp="div"><div class="g2">
+        <div><label class="lab" for="in_div">全家一年的國內股利</label><input id="in_div" data-in="div" class="num" inputmode="numeric"></div>
+        <div><label class="lab" for="in_int">全家一年的存款利息</label><input id="in_int" data-in="int" class="num" inputmode="numeric"></div>
+      </div></div>
+      <label class="tg"><input type="checkbox" data-tg="ovs"> 有海外投資（複委託、海外券商）</label>
+      <div class="grp" data-grp="ovs"><div class="g2">
+        <div><label class="lab" for="in_ovs">海外帳戶的市值</label><input id="in_ovs" data-in="ovs" class="num" inputmode="numeric"></div>
+        <div><label class="lab" for="in_ov">今年賺到的海外獲利＋配息</label><input id="in_ov" data-in="ov" class="num" inputmode="numeric"></div>
+      </div></div>
+    </fieldset>
+    <fieldset data-sp="3" hidden><legend>房產、公司與保單</legend>
+      <div class="g2 q">
+        <div><label class="lab" for="in_home">自住房屋的市值</label><input id="in_home" data-in="home" class="num" inputmode="numeric"></div>
+        <div><label class="lab" for="in_mort">房貸與其他貸款還剩多少</label><input id="in_mort" data-in="mort" class="num" inputmode="numeric"></div>
+      </div>
+      <label class="tg"><input type="checkbox" data-tg="re"> 有其他房地產（出租、土地、預售屋）</label>
+      <div class="grp" data-grp="re"><div class="g2">
+        <div><label class="lab" for="in_re">市值合計</label><input id="in_re" data-in="re" class="num" inputmode="numeric"></div>
+        <div><label class="lab" for="in_rent">每月租金收入</label><input id="in_rent" data-in="rent" class="num" inputmode="numeric"></div>
+      </div><label class="tg"><input type="checkbox" data-in="sell"> 未來 2 年可能出售</label></div>
+      <label class="tg"><input type="checkbox" data-tg="co"> 有公司股份或未上市股票</label>
+      <div class="grp" data-grp="co"><div class="g2"><div><label class="lab" for="in_co">大約價值</label><input id="in_co" data-in="co" class="num" inputmode="numeric"></div></div></div>
+      <label class="tg"><input type="checkbox" data-tg="life"> 本人有壽險</label>
+      <div class="grp" data-grp="life"><div class="g2"><div><label class="lab" for="in_life">身故理賠合計</label><input id="in_life" data-in="life" class="num" inputmode="numeric"></div></div>
+        <p class="lab" style="margin:10px 0 0">有沒有以下情況（沒有就不用勾）</p>
+        <div class="chks"><label class="chk"><input type="checkbox" data-in="f_lump"> 保費一次繳清</label><label class="chk"><input type="checkbox" data-in="f_old"> 70 歲以後才買</label><label class="chk"><input type="checkbox" data-in="f_sick"> 買的時候已經生重病</label><label class="chk"><input type="checkbox" data-in="f_loan"> 借錢繳保費</label></div></div>
+      <label class="tg"><input type="checkbox" data-in="gift"> 想把資產逐步留給子女</label>
+    </fieldset>
+    <div class="stnav"><button type="button" id="stPrev">上一步</button><button type="button" class="pri" id="stNext">下一步</button></div>
   </form>
   <div class="res" id="stRes" aria-live="polite">
-    <div class="stk"><div><span>全家資產</span><b class="num" id="stA">–</b></div><div><span>淨資產</span><b class="num" id="stN">–</b></div><div><span>可快速動用</span><b class="num" id="stL">–</b></div></div>
+    <div class="stk"><div><span>全家資產</span><b class="num" id="stA">–</b></div><div><span>淨資產</span><b class="num" id="stN">–</b></div><div><span>能馬上動用</span><b class="num" id="stL">–</b></div></div>
+    <div class="stackbar" id="stBar" style="margin-top:10px"></div><div class="leg" id="stLeg"></div>
     <p class="sum1" id="stSum"></p>
     <div id="stCards"></div>
-    <div class="tools" style="margin-top:12px"><button class="pri" id="stPrint">印出一頁摘要（PDF）</button><button data-ics>加入手機行事曆</button></div>
-    <h3>下次會談可以再深入</h3>
-    <ul class="deep" id="stDeep"></ul>
+    <details class="more" id="stMoreBox" hidden><summary id="stMoreSum"></summary><div id="stMore" style="margin-top:8px"></div></details>
+    <div id="stAfter"><div class="tools" style="margin-top:12px"><button class="pri" id="stPrint">印出摘要（PDF）</button><button data-ics>加入手機行事曆</button><a class="btnlike2" href="#overview">進階分析 →</a></div></div>
+    <p class="trust">每個數字都可以點「怎麼算的」看算式和法條，可以交給會計師核對。資料只存在這台裝置，不會上傳；不推薦任何金融商品。</p>
+    <div id="stAfter2"><h3 style="margin-top:18px">下次見面可以再深入</h3>
+    <ul class="deep" id="stDeep"></ul></div>
   </div>
   </div>
 </div></section>
@@ -659,7 +688,7 @@ const DEMO={salary:110000,bonus:240000,otherInc:0,cash:0,demo:true,title:'',
  reTx:[{name:"信義區套房",buy:"2022-03-15",sell:"2026-12-20",price:18800000,cost:15000000,fee:0,land:120000,prev:900000,self:false,inv:false,rebuy:0},{name:"自住三房（換屋）",buy:"2019-06-01",sell:"2027-02-01",price:32000000,cost:21000000,fee:600000,land:2600000,prev:2300000,self:true,inv:false,rebuy:38000000}]};
 const BLANK={salary:0,bonus:0,salary1:0,bonus1:0,otherInc:0,cash:0,demo:false,title:'',expenses:[],assets:[],policies:[],loans:[],pledges:[],rows:[],liveUrl:'',liveOn:false,age:0,plan:{},tax:{},reTx:[],ovs:{method:'avg',accts:[],manual:[],px:{}},track:{}};
 const clone=o=>JSON.parse(JSON.stringify(o));
-let S=clone(DEMO);
+let S=clone(BLANK);
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.rows){S={...clone(BLANK),...s};S.rows=S.rows.map(r=>r.sh!=null?r:{sym:r.sym,sh:0,avg:0,div:0,pl:r.pl??-1,mv:r.mv||0})}custom=JSON.parse(localStorage.getItem(KEY+'.c')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'.c',JSON.stringify(custom))}catch(e){}};
 const allEtf=()=>({...ETF,...custom});
@@ -1316,15 +1345,16 @@ $('bkFile').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
  let d=null;if(o&&o.fmt==='finCheckup-enc'){for(let t=0;t<3&&!d;t++){const pw=await askPw('get',t?'密碼不正確，請再試一次。':'');if(!pw)return;try{d=await decPack(o,pw)}catch(err){d=null}}if(!d){$('bkMsg').textContent='密碼不正確，無法開啟。';return}}else d=o;
  if(!d||!d.S||!d.S.rows){$('bkMsg').textContent='這不是財務健檢的備份檔。';return}S={...clone(BLANK),...d.S};custom=d.custom||{};DATAV++;fillList();drawAll();save();render();$('bkMsg').textContent='已開啟備份。'});
 $('aEnd').onclick=async()=>{if(!(await saveEnc('請客戶自己設定密碼。下載完成後，這台裝置上的資料會全部清除。')))return;S=clone(BLANK);custom={};DATAV++;try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'.c')}catch(e){}fillList();drawAll();render();$('bkMsg').textContent='已下載備份並清除這台裝置的資料。請把備份檔交給客戶（例如用 AirDrop 或 LINE 傳給本人）。'};
-/* ---------- 初次健檢：欄位直接讀寫同一份資料 ---------- */
+/* ---------- 初次健檢：3 步問答，欄位直接讀寫同一份資料 ---------- */
 const QK=k=>S.assets.find(a=>a.qk===k),QKT={dep:['存款（初次健檢）','存款','本人'],fin:['基金、債券、台股（初次健檢）','基金／債券','本人'],ovs:['海外券商、複委託（初次健檢）','海外證券','本人'],home:['自住房屋（初次健檢）','自住房屋','共有'],re:['其他房地產（初次健檢）','出租房屋','本人'],co:['公司股權（初次健檢）','公司股權','本人']};
 function setQA(k,v){let a=QK(k);if(v>0){if(!a){const[name,type,own]=QKT[k];a={name,type,inst:'',own,amt:0,rent:0,fee:0,qk:k};S.assets.push(a)}a.amt=v}else if(a&&!(k==='re'&&num(a.rent)))S.assets.splice(S.assets.indexOf(a),1);else if(a)a.amt=0}
 const qkPol=()=>(S.policies||[]).find(p=>p.qk==='life');
-function polFlag(f,on){let p=qkPol();if(!p&&!on)return;if(!p){p={...clone(TABLES.policies.blank),name:'本人壽險（初次健檢）',qk:'life',year:NOWY-5,pyears:10};S.policies.push(p)}
+const newQkPol=()=>{const p={...clone(TABLES.policies.blank),name:'本人壽險（初次健檢）',qk:'life',year:NOWY-5,age:num(S.age)?Math.max(0,num(S.age)-5):50,pyears:10};S.policies.push(p);return p};
+function polFlag(f,on){let p=qkPol();if(!p&&!on)return;if(!p)p=newQkPol();
  if(f==='f_lump'){p.pyears=on?1:10;p.prem=on?Math.round(num(p.death)*0.95):0}if(f==='f_old')p.age=on?72:(num(S.age)?Math.max(0,num(S.age)-5):50);if(f==='f_sick')p.sick=on;if(f==='f_loan')p.loan=on}
 const scaleInc=(sk,bk,v)=>{const tot=num(S[sk])*12+num(S[bk]);if(tot>0&&num(S[bk])>0){const r=v/tot;S[sk]=Math.round(num(S[sk])*r);S[bk]=Math.round(num(S[bk])*r)}else{S[sk]=Math.round(v/12);S[bk]=0}};
-function inGet(k,C,I){const T=S.tax,p=qkPol();switch(k){
- case'title':return S.title||'';case'age':return num(S.age)||'';case'spouse':return I.sp;case'kids':return num(T.kids)||'';
+function inGet(k,I){const T=S.tax,p=qkPol();switch(k){
+ case'title':return S.title||'';case'age':return num(S.age)||'';case'spouse':return I?I.sp:T.spouse===true;case'kids':return num(T.kids)||'';
  case'adult':return T.children===''||T.children==null?'':Math.max(0,num(T.children)-num(T.kids))||'';case'par70':return num(T.par70)||'';
  case'inc0':return num(S.salary)*12+num(S.bonus)||'';case'inc1':return num(S.salary1)*12+num(S.bonus1)||'';
  case'div':return T.div0===''?'':num(T.div0)+num(T.div1)||'';case'int':return num(T.int0)+num(T.int1)||'';case'ov':return T.ov0===''?'':num(T.ov0)+num(T.ov1)||'';
@@ -1333,54 +1363,71 @@ function inGet(k,C,I){const T=S.tax,p=qkPol();switch(k){
  case'life':return p?num(p.death)||'':'';case'f_lump':return!!(p&&num(p.pyears)<=1&&num(p.prem));case'f_old':return!!(p&&num(p.age)>=70);case'f_sick':return!!(p&&p.sick);case'f_loan':return!!(p&&p.loan);
  case'sell':return!!(S.plan&&S.plan.sell);case'gift':return!!(S.plan&&S.plan.gift);
  default:{const a=QK(k);return a?num(a.amt)||'':''}}}
-/* 欄位空白時，用其他分頁已有的明細當提示 */
-function inHint(k,C,I){const det=t=>C.BS.filter(b=>t(b)).reduce((a,b)=>a+b.v,0),qk=new Set(S.assets.filter(a=>a.qk).map(a=>a.name));const nq=b=>!qk.has(b.name);
- switch(k){case'div':return I.P[0].div+I.P[1].div;case'ov':return I.P[0].ov+I.P[1].ov;case'dep':return det(b=>b.cat==='存款'&&nq(b));case'fin':return det(b=>(b.cat==='基金與債券'||b.cat==='台股與 ETF')&&nq(b));
-  case'ovs':return det(b=>b.cat==='海外證券'&&nq(b));case'home':return S.assets.filter(a=>!a.qk&&a.type==='自住房屋').reduce((x,a)=>x+num(a.amt),0);case're':return S.assets.filter(a=>!a.qk&&['出租房屋','土地'].includes(a.type)).reduce((x,a)=>x+num(a.amt),0);
-  case'co':return S.assets.filter(a=>!a.qk&&a.type==='公司股權').reduce((x,a)=>x+num(a.amt),0);case'mort':return S.loans.filter(l=>l.qk!=='mort').reduce((x,l)=>x+num(l.bal),0)+C.plLoan;
-  case'rent':return S.assets.filter(a=>!a.qk).reduce((x,a)=>x+num(a.rent),0);case'life':return(S.policies||[]).filter(p=>!p.qk&&p.insured==='本人').reduce((x,p)=>x+num(p.death),0);default:return 0}}
 function inSet(k,raw,chk){const T=S.tax,v=num(raw),blank=String(raw).trim()==='';S.plan=S.plan||{};
  switch(k){case'title':S.title=String(raw).trim();break;case'age':S.age=v;T.old0=v>=70;{const p=qkPol();if(p&&!(num(p.age)>=70))p.age=v?Math.max(0,v-5):p.age}break;
-  case'spouse':T.spouse=chk;break;case'kids':{const ad=num(inGet('adult',null,{sp:0}));T.kids=v;T.children=ad?v+ad:'';break}
+  case'spouse':T.spouse=chk;if(!chk){S.salary1=0;S.bonus1=0}break;case'kids':{const ad=num(inGet('adult'));T.kids=v;T.u6=Math.min(num(T.u6),v);T.children=ad?v+ad:'';break}
   case'adult':T.children=v?num(T.kids)+v:'';break;case'par70':T.par70=v;break;
-  case'inc0':scaleInc('salary','bonus',v);T.sal0='';break;case'inc1':scaleInc('salary1','bonus1',v);T.sal1='';if(v>0&&T.spouse===false)T.spouse='';break;
+  case'inc0':scaleInc('salary','bonus',v);T.sal0='';break;case'inc1':scaleInc('salary1','bonus1',v);T.sal1='';break;
   case'div':if(blank){T.div0='';T.div1=''}else{T.div0=v;T.div1=0;if(!num(T.freq0))T.freq0=4}break;
   case'int':T.int0=v;T.int1=0;break;case'ov':if(blank){T.ov0='';T.ov1=''}else{T.ov0=v;T.ov1=0}break;
   case'rent':{let a=QK('re');if(v>0&&!a){a={name:QKT.re[0],type:'出租房屋',inst:'',own:'本人',amt:0,rent:0,fee:0,qk:'re'};S.assets.push(a)}if(a){a.rent=v;if(!v&&!num(a.amt))S.assets.splice(S.assets.indexOf(a),1)}break}
   case'mort':{let l=S.loans.find(x=>x.qk==='mort');if(v>0){if(!l){l={type:'房貸',name:'貸款（初次健檢）',bal:0,rate:2.2,months:240,grace:0,method:'本息',inv:false,qk:'mort'};S.loans.push(l)}l.bal=v}else if(l)S.loans.splice(S.loans.indexOf(l),1);break}
-  case'life':{let p=qkPol();if(v>0){if(!p){p={...clone(TABLES.policies.blank),name:'本人壽險（初次健檢）',qk:'life',year:NOWY-5,age:num(S.age)?Math.max(0,num(S.age)-5):50,pyears:10};S.policies.push(p)}p.death=v;if(num(p.pyears)<=1)p.prem=Math.round(v*0.95)}else if(p)S.policies.splice(S.policies.indexOf(p),1);break}
+  case'life':{let p=qkPol();if(v>0){if(!p)p=newQkPol();p.death=v;if(num(p.pyears)<=1)p.prem=Math.round(v*0.95)}else if(p)S.policies.splice(S.policies.indexOf(p),1);break}
   case'f_lump':case'f_old':case'f_sick':case'f_loan':polFlag(k,chk);break;
   case'sell':case'gift':S.plan[k]=chk;break;
   default:setQA(k,v)}}
-function drawStart(C,I){document.querySelectorAll('[data-in]').forEach(e=>{if(e===document.activeElement)return;const k=e.dataset.in,v=inGet(k,C,I);if(e.type==='checkbox')e.checked=!!v;else e.value=v===''?'':(typeof v==='number'&&k!=='age'&&Math.abs(v)>=1000?fmt(v):v);
-  if(e.classList.contains('num')){const h=inHint(k,C,I);e.placeholder=h>0?fmt(h):'';e.classList.toggle('auto',h>0&&v==='')}})}
-/* 初次健檢的結果卡片：從同一套建議挑出金額最大的，再加上對方關心的事項 */
-function startCards(C){const A=buildAdvice(C,num($('sDrop').value)/100),out=[],I=txInputs(C);
- const pick=A.filter(a=>(a.kind==='save'||a.kind==='risk')&&a.amt>=1&&!trkOf(a)).sort((a,b)=>(a.lvl==='bd'?-1:0)-(b.lvl==='bd'?-1:0)||b.amt-a.amt);
- const seen=new Set();pick.forEach(a=>{const g=a.area==='勞退自提'?'lp':a.area+a.kind;if(seen.has(g)||out.length>=4)return;seen.add(g);out.push({c:a.kind==='risk'?(a.lvl==='bd'?'r':'w'):'',t:a.title,amt:a.amt,amtL:a.kind==='save'?'可省約':'影響約',p:a.text,law:a.law,nx:NEXT[a.area]||''})});
- let EP=null;try{EP=estatePlan(C)}catch(e){}
- if(EP&&EP.now27.tax>0&&!out.some(o=>/現金缺口|遺產稅估計/.test(o.t))){const L=estateLiquidity(C,EP.now27.tax);out.push({c:'i',t:'預估遺產稅',amt:EP.now27.tax,amtL:'約',p:`以目前的資產估算，116 年起發生繼承時遺產稅約 ${fmt(EP.now27.tax)} 元；本人能馬上動用的存款、基金與上市股票約 ${fmt(L.liq)} 元${L.life?`，壽險理賠 ${fmt(L.life)} 元`:''}，${L.gap?`還差 ${fmt(L.gap)} 元`:'足夠繳稅'}。`,law:'遺產及贈與稅法 §13、§17、§17-1',nx:'下次把房產、公司股權的持有人和保單逐筆填好，遺產稅會更準。'})}
- if(S.plan&&S.plan.gift&&EP){const cap=TXR.est.gift27*(I.sp?2:1),Y=10,aft=estateCalc(I,C,TXR.est.ex27,cap*Y).tax;out.push({c:'',t:`每年用贈與免稅額移轉，10 年可移出 ${fmt(cap*Y)} 元`,amt:Math.max(0,EP.now27.tax-aft),amtL:'遺產稅少約',p:`116 年起每人每年贈與 273 萬元免稅${I.sp?'，夫妻合計 546 萬元':''}。贈與要真的移轉（帳戶、過戶），死亡前 2 年內贈與給配偶或繼承人的財產會併回遺產。`,law:'遺產及贈與稅法 §15、§22',nx:'下次確認要移轉的標的（現金、股票或不動產），不動產贈與另有土地增值稅與契稅。'})}
- if(S.plan&&S.plan.sell)out.push({c:'i',t:'賣房前先確認持有年限',amt:0,p:'房地合一稅依持有期間：2 年內 45%、2 到 5 年 35%、5 到 10 年 20%、超過 10 年 15%；自住滿 6 年 400 萬元以下免稅，超過部分 10%。差一天跨過門檻，稅率可能差 10 到 15 個百分點。',law:'所得稅法 §14-4、§4-5',nx:'下次帶取得日期與成本，在「稅務與傳承」算出最省的出售日。'});
- const ovh=I.P[0].ov+(I.sp?I.P[1].ov:0);if(ovh>0&&!out.some(o=>/海外/.test(o.t)))out.push({c:ovh>=1e6?'w':'i',t:ovh>=1e6?'海外所得已達 100 萬元門檻':'海外所得離 100 萬元門檻還差 '+fmt(1e6-ovh)+' 元',amt:0,p:ovh>=1e6?'全戶海外所得全數計入最低稅負的基本所得額；年底前賣出帳面虧損的部位，可以抵今年的海外獲利。':'全戶一年海外所得未達 100 萬元不計入最低稅負；年底前若要再實現獲利，先算一下會不會跨過門檻。',law:'所得基本稅額條例 §12',nx:'下次匯入 IB、Firstrade 或複委託對帳單，自動換算台幣並列出年底可賣的虧損部位。'});
- const ord={r:0,w:1,'':2,i:3};return out.slice(0,6).sort((x,y)=>ord[x.c]-ord[y.c]||y.amt-x.amt)}
-const NEXT={'所得稅':'報稅時在國稅局系統選這個計稅方式即可；下次可補齊扣除額再確認。','勞退自提':'向雇主申請，次月起生效。','保單':'下次帶保單，逐張確認要保人、受益人和投保時的狀況。','海外投資':'下次匯入對帳單，算出實際的已實現損益。','傳承':'下次逐筆確認資產的持有人，與會計師討論。','房地交易':'下次帶買賣契約，確認取得日期與成本。','股利':'可檢視持股配息頻率與領取方式。','現金流':'','質押':'','負債':''};
-function renderStart(C){const I=txInputs(C);drawStart(C,I);$('hTitle').textContent=S.title?S.title+' 財務健檢':'家庭財務健檢';const has=C.assets>0||I.P[0].sal>0;
+/* 勾選「有…」才出現細項；取消勾選時一併清掉該組數字 */
+const GRP={sp:['inc1'],par:['par70'],div:['div','int'],ovs:['ovs','ov'],re:['re','rent','sell'],co:['co'],life:['life','f_lump','f_old','f_sick','f_loan']};
+const tgOn=g=>{const t=(S.plan||{}).tg||{};if(g==='sp')return inGet('spouse',null)||!!num(S.salary1);return!!t[g]||GRP[g].some(k=>{const v=inGet(k);return v!==''&&v!==false&&v!==0})};
+let stStep=1;
+function drawStart(I){document.querySelectorAll('#stForm [data-in]').forEach(e=>{if(e===document.activeElement)return;const k=e.dataset.in,v=inGet(k,I);if(e.type==='checkbox')e.checked=!!v;else e.value=v===''?'':(typeof v==='number'&&k!=='age'&&Math.abs(v)>=1000?fmt(v):v)});
+ document.querySelectorAll('#stForm [data-tg]').forEach(e=>{if(e.dataset.in)return;e.checked=tgOn(e.dataset.tg)});
+ document.querySelectorAll('#stForm [data-grp]').forEach(e=>e.hidden=!tgOn(e.dataset.grp));
+ document.querySelectorAll('#stForm [data-sp]').forEach(f=>f.hidden=+f.dataset.sp!==stStep);document.querySelectorAll('.steps [data-step]').forEach(b=>b.toggleAttribute('aria-current',+b.dataset.step===stStep)&&b.setAttribute('aria-current','step'));
+ $('stPrev').style.visibility=stStep>1?'visible':'hidden';$('stNext').textContent=stStep<3?'下一步':'看結果'}
+/* 結果卡片：白話標題＋金額＋一句話，點開看算式與法條 */
+function startCards(C){const out=[],I=txInputs(C),add=o=>out.push({c:'',amt:0,amtL:'',calc:[],...o});let X=null,EP=null;try{X=txAll(C)}catch(e){}try{EP=estatePlan(C)}catch(e){}
+ const money=v=>v<0?'退 '+fmt(-v):fmt(v);
+ if(X&&X.has){const b=X.best,sv=X.base.total-b.total;
+  if(sv>=1)add({t:'換一種報稅方式，今年少繳',amt:sv,amtL:'約',p:`夫妻改用「${txLabel(b)}」申報，在國稅局報稅系統選這個方式就好，不用多做任何事。`,calc:[['一般做法：全部合併、股利合併',money(Math.round(X.base.total))],...X.R.map(r=>{const x=b.divAll>0&&r.c.sep.total<r.c.comb.total?r.c.sep:r.c.comb;return x===X.base?null:[r.label+(b.divAll>0?(x.divMode==='sep'?'・股利分開 28%':'・股利合併'):''),money(Math.round(x.total)),x===b?'t':'']}).filter(Boolean),['最省的方式比一般做法少繳',fmt(sv),'t']],law:'所得稅法 §15（夫妻分開計稅、股利計稅方式）',nx:'下次補上扣除額（保險、醫療、捐贈）再確認一次。'});
+  if(b.amtAdd>0)add({c:'w',t:'所得超過最低稅負門檻，要多繳',amt:b.amtAdd,amtL:'約',p:'海外所得、保險給付等加起來超過 750 萬元，一般所得稅之外還要補一筆「最低稅負」。',calc:[['基本所得額',fmt(b.basicInc)],['減 750 萬元，再乘 20%',fmt(b.basicTax)],['減 一般所得稅',fmt(b.general2)],['要補繳',fmt(b.amtAdd),'t']],law:'所得基本稅額條例 §12、§13',nx:'能調的是海外獲利、保險給付的實現時點，下次一起看。'});
+  const lp=lpPotential(C);if(lp.length)add({t:'勞退自提，今年少繳',amt:lp.reduce((a,x)=>a+x.save,0),amtL:'約',p:`${lp.map(x=>`${x.who}每年自提 ${fmt(x.cap)} 元`).join('、')}，這筆錢不算進當年薪資，會存在自己的退休帳戶，60 歲後領回。`,calc:lp.map(x=>[`${x.who}自提 ${fmt(x.cap)} 元，所得稅少`,fmt(x.save)]),law:'勞工退休金條例 §14',nx:'向公司人資申請，次月起生效。'});
+  if(X.nhiAll>0)add({c:'i',t:'股利被扣的健保補充保費',amt:X.nhiAll,amtL:'一年約',p:'每次領到的股利超過 2 萬元，會被先扣 2.11%。',calc:X.nhi.filter(x=>x.fee>0).map(x=>[x.who.replace(/（.*）/,''),fmt(x.fee)]),law:'全民健康保險法 §31'})}
+ try{const base=EP?EP.now27.tax:0;(S.policies||[]).forEach((p,i)=>{const c=polCheck(p,i,C);if(c.lvl!=='bd')return;const t=estateCalc(I,C,TXR.est.ex27,0,[i]).tax;
+  add({c:'r',t:'這張壽險的理賠可能被算進遺產',amt:t-base,amtL:'遺產稅多',p:`${p.qk?'本人的壽險':esc(p.name||'保單')}：${c.F.filter(x=>!/^投保未滿/.test(x)).join('、')}。國稅局可能認為投保是為了少繳遺產稅，理賠不再免稅。`,calc:[['身故理賠',fmt(num(p.death))],['遺產稅（理賠不計入）',fmt(base)],['遺產稅（理賠被計入）',fmt(t)],['差額',fmt(t-base),'t']],law:'遺產及贈與稅法 §16 第 9 款、納稅者權利保護法 §7、財政部 109.7.1 台財稅字第 10900520520 號函（八大特徵）',nx:'下次帶保單，看投保時的年齡、繳費方式與健康狀況；是否被認定要綜合判斷。'})})}catch(e){}
+ if(EP&&EP.now27.tax>0){const n=EP.now27,L=estateLiquidity(C,n.tax);
+  add({c:L.gap?'r':'i',t:L.gap?'將來繳遺產稅，現金不夠':'將來的遺產稅',amt:n.tax,amtL:'約',p:`能馬上動用的錢約 ${fmt(L.liq)} 元${L.life?`，加上壽險理賠 ${fmt(L.life)} 元`:''}，${L.gap?`還差 ${fmt(L.gap)} 元，子女可能要賣房或借錢繳稅`:'足夠繳稅'}。`,calc:[['本人財產',fmt(n.nw0)],I.sp?['減 配偶可分走的一半（剩餘財產分配）','−'+fmt(n.claim)]:null,['減 扣除額（配偶、子女、父母、喪葬）','−'+fmt(n.ded)],['減 免稅額（116 年起）','−'+fmt(n.ex)],['課稅的遺產',fmt(n.net)],['遺產稅（10%／15%／20%）',fmt(n.tax),'t'],['能馬上動用的錢',fmt(L.liq+L.life)]].filter(Boolean),law:'遺產及贈與稅法 §13、§17、§17-1、§30（分期、實物抵繳）',nx:'下次確認每筆資產登記在誰名下，數字會更準。'});
+  if(S.plan&&S.plan.gift){const cap=TXR.est.gift27*(I.sp?2:1),aft=estateCalc(I,C,TXR.est.ex27,cap*10).tax;if(n.tax-aft>=1)add({t:'每年送給子女，10 年後遺產稅少',amt:n.tax-aft,amtL:'約',p:`116 年起每人每年送 273 萬元免稅${I.sp?'，夫妻合計 546 萬元':''}；要真的轉到子女名下，過世前 2 年內送的會算回遺產。`,calc:[['每年免稅可送',fmt(cap)],['10 年共',fmt(cap*10)],['遺產稅（不送）',fmt(n.tax)],['遺產稅（送完 10 年）',fmt(aft)],['少繳',fmt(n.tax-aft),'t']],law:'遺產及贈與稅法 §15、§22',nx:'下次決定送什麼（現金、股票或房地產），房地產另有土地增值稅與契稅。'})}}
+ const ovh=I.P[0].ov+(I.sp?I.P[1].ov:0);if(ovh>0&&!out.some(o=>/最低稅負/.test(o.t)))add({c:ovh>=1e6?'w':'i',t:ovh>=1e6?'海外所得超過 100 萬元':'海外所得離 100 萬元門檻還差',amt:ovh>=1e6?0:1e6-ovh,amtL:'',p:ovh>=1e6?'全戶海外所得全數算進最低稅負；年底前賣掉帳面虧損的部位，可以抵今年的獲利。':'全家一年海外所得不到 100 萬元不用另外算稅；年底前要再賣出獲利，先算一下會不會超過。',calc:[['今年海外所得（全家）',fmt(ovh)],['門檻',fmt(1e6)]],law:'所得基本稅額條例 §12',nx:'下次匯入海外券商對帳單，自動換成台幣、列出可以賣的虧損部位。'});
+ if(S.plan&&S.plan.sell)add({c:'i',t:'賣房前先看持有多久',amt:0,p:'房地合一稅看持有時間：2 年內 45%、5 年內 35%、10 年內 20%、超過 10 年 15%；自住滿 6 年，賺 400 萬元以內免稅。晚幾天賣，稅率可能差 10 到 15 個百分點。',calc:[],law:'所得稅法 §14-4、§4-5',nx:'下次帶買賣契約，算出最省的出售日期。'});
+ if(C.feeY>=10000)add({c:'i',t:'每年付給金融機構的管理費',amt:C.feeY,amtL:'約',p:'依填寫的年費率估算，費用會直接吃掉報酬。',calc:C.BS.filter(b=>b.fee).map(b=>[esc(b.name)+' '+b.fee+'%',fmt(b.v*b.fee/100)]),law:''});
+ try{const covered=['所得稅','勞退自提','保單','傳承','股利','費用'];buildAdvice(C,0.2).filter(a=>!covered.includes(a.area)&&(a.kind==='save'||a.kind==='risk')&&!trkOf(a)).forEach(a=>add({c:a.kind==='risk'?(a.lvl==='bd'?'r':'w'):'',t:a.title,amt:a.amt,amtL:a.kind==='save'?'約省':'約',p:a.text,law:a.law}))}catch(e){}
+ const ord={r:0,w:1,'':2,i:3};return out.sort((x,y)=>ord[x.c]-ord[y.c]||y.amt-x.amt)}
+const cardHtml=c=>`<div class="fc ${c.c}"><div class="h"><b>${c.t}</b>${c.amt?`<span class="num">${c.amtL?c.amtL+' ':''}${fmt(c.amt)} 元</span>`:''}</div><p>${c.p}</p>${c.calc.length||c.law||c.nx?`<details><summary>怎麼算的、依據</summary>${c.calc.length?`<table><tbody>${c.calc.map(r=>`<tr class="${r[2]||''}"><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table>`:''}${c.nx?`<p class="nx">下一步：${c.nx}</p>`:''}${c.law?`<p class="lw">依據：${c.law}</p>`:''}</details>`:''}</div>`;
+function renderStart(C){const I=txInputs(C);drawStart(I);$('hTitle').textContent=S.title?S.title+' 財務健檢':'家庭財務健檢';const has=C.assets>0||I.P[0].salRaw>0;
  $('stA').textContent=has?fmt(C.assets):'–';$('stN').textContent=has?fmt(C.nw):'–';const liq=C.BS.filter(b=>b.liq).reduce((a,b)=>a+b.v,0);$('stL').textContent=C.assets?pc(liq/C.assets*100,0):'–';
- if(!has){$('stSum').textContent='左邊填入收入或資產後，這裡會列出初步發現。';$('stCards').innerHTML='';$('stDeep').innerHTML='';return}
- const cards=startCards(C),sv=cards.filter(c=>!c.c&&c.amt).reduce((a,c)=>a+c.amt,0),ill=C.BS.filter(b=>!b.liq).reduce((a,b)=>a+b.v,0);
- $('stSum').innerHTML=`${esc(S.title||'這個家庭')}的資產約 <b>${fmt(C.assets)}</b> 元，其中 ${pc(ill/(C.assets||1)*100,0)} 是不動產、保單或未上市股權。${sv?`初步找到可以省約 <b>${fmt(sv)}</b> 元的地方`:'目前沒有明顯可以省稅的地方'}${cards.some(c=>c.c==='r'||c.c==='w')?'，也有需要先處理的風險':''}。`;
- $('stCards').innerHTML=cards.map(c=>`<div class="fc ${c.c}"><div class="h"><b>${esc(c.t)}</b>${c.amt?`<span class="num">${c.amtL} ${fmt(c.amt)} 元</span>`:''}</div><p>${c.p}</p>${c.nx?`<p class="nx">下一步：${c.nx}</p>`:''}${c.law?`<small>依據：${c.law}</small>`:''}</div>`).join('');
- const D=[[(S.ovs.accts||[]).length?'':'#invest','匯入海外對帳單：自動換台幣、算 100 萬門檻與年底可賣的虧損部位'],['#debt','逐張填保單：檢查實質課稅八大特徵與要保人、受益人架構'],['#tax','完整試算所得稅：5 種夫妻計稅方式 × 股利 2 種計稅，加上最低稅負與補充保費'],['#tax','房產出售試算：房地合一稅、土地增值稅、換屋退稅與最佳出售日'],['#overview','全家資產表與完整報告：依機構與持有人整理，附給會計師核對的附錄']].filter(d=>d[0]);
+ const CATS=['存款','台股與 ETF','海外證券','基金與債券','保單價值','不動產','公司股權','其他'],CC=['--s1','--s2','--s7','--s3','--s5','--s4','--s6','--s0'],P=CATS.map((c,i)=>[c==='台股與 ETF'||c==='基金與債券'?c:c,C.BS.filter(b=>b.cat===c).reduce((a,b)=>a+b.v,0),CC[i]]).filter(p=>p[1]>0);
+ $('stBar').innerHTML=P.map(p=>`<span style="flex:${p[1]} 1 0;background:var(${p[2]})" title="${p[0]}"></span>`).join('');$('stLeg').innerHTML=P.map(p=>`<span><i style="background:var(${p[2]})"></i>${p[0]} ${pc(p[1]/(C.assets||1)*100,0)}</span>`).join('');
+ if(!has){$('stAfter').hidden=$('stAfter2').hidden=true;$('stSum').textContent='依序回答三個步驟，這裡會即時算出這個家庭的重點：報稅可以省多少、遺產稅要準備多少、保單有沒有風險。';$('stCards').innerHTML='';$('stMoreBox').hidden=true;$('stDeep').innerHTML='';return}
+ $('stAfter').hidden=$('stAfter2').hidden=false;const cards=startCards(C),sv=cards.filter(c=>!c.c&&c.amt).reduce((a,c)=>a+c.amt,0),rk=cards.filter(c=>c.c==='r'||c.c==='w').length,ill=C.BS.filter(b=>!b.liq).reduce((a,b)=>a+b.v,0);
+ $('stSum').innerHTML=`${esc(S.title||'這個家庭')}的資產約 <b>${fmt(C.assets)}</b> 元，${pc(ill/(C.assets||1)*100,0)} 是房地產、保單或公司股份，不容易馬上變現。${sv?`初步找到可以省約 <b>${fmt(sv)}</b> 元的地方`:'目前沒有明顯可以省稅的地方'}${rk?`，${rk} 件事要先處理`:''}。`;
+ $('stCards').innerHTML=cards.slice(0,3).map(cardHtml).join('');const rest=cards.slice(3);$('stMoreBox').hidden=!rest.length;$('stMoreSum').textContent=`還有 ${rest.length} 項`;$('stMore').innerHTML=rest.map(cardHtml).join('');
+ const D=[['#invest','匯入海外券商對帳單：自動換成台幣，算 100 萬門檻和年底可賣的虧損部位'],['#debt','逐張填保單：檢查要保人、受益人和理賠會不會被算進遺產'],['#tax','完整報稅試算：5 種夫妻計稅方式都算一遍，含扣除額和補充保費'],['#tax','房產出售試算：房地合一稅、土地增值稅、換屋退稅'],['#overview','全家資產表與完整報告：依銀行、券商和登記人整理']];
  $('stDeep').innerHTML=D.map(([h,t])=>`<li><a href="${h}">${t}</a></li>`).join('')}
 function renderBrief(){const C=compute(),cards=startCards(C),ADV=repAdv()||(advGet().name?advGet():null),d=new Date();
  $('report').innerHTML=`<div class="rp-head"><div><div class="rp-k">初次財務健檢摘要</div><h1>${esc(S.title||'')}${S.title?' ':''}財務健檢</h1></div><div class="rp-d">${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}${ADV?`<br>顧問：${esc(ADV.name)}${ADV.title?' '+esc(ADV.title):''}${ADV.org?'｜'+esc(ADV.org):''}${ADV.phone?'<br>'+esc(ADV.phone):''}`:''}</div></div>
- <div class="rp-kpi" style="grid-template-columns:repeat(3,1fr)">${[['全家資產',$('stA').textContent],['淨資產',$('stN').textContent],['可快速動用',$('stL').textContent]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
- <p>${$('stSum').innerHTML}</p><h2>初步發現</h2><ol class="rp-adv">${cards.map(c=>`<li><b>${esc(c.t)}</b>${c.amt?`　<span>${c.amtL} ${fmt(c.amt)} 元</span>`:''}<br>${c.p}${c.nx?`<br>下一步：${c.nx}`:''}${c.law?`<br><small class="rp-n">依據：${c.law}</small>`:''}</li>`).join('')}</ol>
- <section class="rp-foot"><h2>說明</h2><p>本摘要依初次會談時填寫的概估數字，以 115 年度稅法試算，只做計算與呈現，不構成投資、稅務或法律建議，也不推薦任何金融商品；實際申報以國稅局核定為準，重大決定請洽會計師或律師。資料只存在使用者自己的裝置。</p></section>`}
+ <div class="rp-kpi" style="grid-template-columns:repeat(3,1fr)">${[['全家資產',$('stA').textContent],['淨資產',$('stN').textContent],['能馬上動用',$('stL').textContent]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+ <p>${$('stSum').innerHTML}</p><h2>初步發現</h2><ol class="rp-adv">${cards.map(c=>`<li><b>${c.t}</b>${c.amt?`　<span>${c.amtL?c.amtL+' ':''}${fmt(c.amt)} 元</span>`:''}<br>${c.p}${c.calc.length?`<table style="width:auto;min-width:60%"><tbody>${c.calc.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[2]?'<b>'+r[1]+'</b>':r[1]}</td></tr>`).join('')}</tbody></table>`:''}${c.nx?`下一步：${c.nx}`:''}${c.law?`<br><small class="rp-n">依據：${c.law}</small>`:''}</li>`).join('')}</ol>
+ <section class="rp-foot"><h2>說明</h2><p>本摘要依初次會談填寫的概估數字，以 115 年度稅法試算，只做計算與呈現，不構成投資、稅務或法律建議，也不推薦任何金融商品；實際申報以國稅局核定為準，重大決定請洽會計師或律師。資料只存在使用者自己的裝置。</p></section>`}
 const demoReset=()=>{if(S.demo){S=clone(BLANK);DATAV++;drawAll()}};
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.in&&t.type!=='checkbox'){demoReset();inSet(t.dataset.in,t.value,false);sync()}});
-document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.in)return;if(t.type==='checkbox'){const c=t.checked;demoReset();inSet(t.dataset.in,'',c);sync()}else if(t.classList.contains('num')){const v=num(t.value);t.value=v?(v>=1000&&t.dataset.in!=='age'?fmt(v):v):''}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.in&&t.type!=='checkbox'&&t.closest('#stForm')){demoReset();inSet(t.dataset.in,t.value,false);sync()}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#stForm'))return;
+ if(t.type==='checkbox'){const c=t.checked;demoReset();if(t.dataset.in)inSet(t.dataset.in,'',c);if(t.dataset.tg){const g=t.dataset.tg;S.plan=S.plan||{};S.plan.tg=S.plan.tg||{};S.plan.tg[g]=c;if(!c)GRP[g].forEach(k=>inSet(k,'',false))}sync()}
+ else if(t.classList.contains('num')){const v=num(t.value);t.value=v?(v>=1000&&t.dataset.in!=='age'?fmt(v):v):''}});
+const goStep=n=>{stStep=Math.max(1,Math.min(3,n));render();const f=document.querySelector(`#stForm [data-sp="${stStep}"] input`);f&&f.focus({preventScroll:true})};
+document.querySelectorAll('.steps [data-step]').forEach(b=>b.onclick=()=>goStep(+b.dataset.step));
+$('stPrev').onclick=()=>goStep(stStep-1);
+$('stNext').onclick=()=>{if(stStep<3)goStep(stStep+1);else $('stRes').scrollIntoView({behavior:'smooth'})};
 $('stPrint').onclick=()=>{renderBrief();setTimeout(()=>{try{window.print()}catch(err){alert('請用瀏覽器選單的「列印」，目的地選「另存為 PDF」。')}},60)};
 
 /* 建議執行狀態 */
@@ -1419,7 +1466,7 @@ setInterval(poll,1000);
 fetch('data/dividends.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.d){DIVS=d.d;DIVD=d.to;render()}}).catch(()=>{});
 fetch('data/prices.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.p)return;PRICES=d.p;PDATE=d.date;for(const c in d.p){const n=d.p[c][0];if(n&&!NAME2CODE[n])NAME2CODE[n]=c}render();poll()}).catch(()=>{render()});
 const VIEWS=['start','overview','cashflow','debt','pledge','invest','tax'];
-function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'start';VIEWS.forEach(x=>{$('v-'+x).classList.toggle('on',x===v)});document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)&&a.setAttribute('aria-current','page'))}
+function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'start';VIEWS.forEach(x=>{$('v-'+x).classList.toggle('on',x===v)});document.body.dataset.view=v;document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)&&a.setAttribute('aria-current','page'))}
 addEventListener('hashchange',route);
 fillList();drawAll();render();route();
 fetch('data/etf.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.etfs)return;let n=0;
