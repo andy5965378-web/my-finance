@@ -245,7 +245,8 @@ details{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;alig
     <div><span>累積損益</span><b class="num" id="kP">–</b><small class="num" id="kPP"></small></div>
     <div><span>股票市值</span><b class="num" id="kM">–</b><small class="num tag" id="kC"></small></div>
   </div>
-  <p class="tag" style="margin:-6px 0 10px">損益已扣預估賣出手續費（0.1425%）與證交稅（ETF 0.1%、股票 0.3%）。</p>
+  <p class="tag" style="margin:-6px 0 4px">損益已扣預估賣出手續費（0.1425%）與證交稅（ETF 0.1%、股票 0.3%）。</p>
+  <p id="divLine" style="margin:0 0 12px;font-size:15px;max-width:80ch"></p>
   <div class="seg" role="group" aria-label="欄位">
     <button data-seg="pl" aria-pressed="true">損益</button><button data-seg="cost" aria-pressed="false">成本・市值</button><button data-seg="perf" aria-pressed="false">績效・股利</button>
   </div>
@@ -287,6 +288,12 @@ details{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;alig
 .mxt td.best{background:color-mix(in oklab,var(--good) 16%,transparent);font-weight:700}
 .dt td:last-child{text-align:right}.dt tr.tot td{font-weight:700}.dt td.minus{color:var(--mute)}
 .note{font-size:13px;color:var(--mute);margin-top:8px}
+#tRe thead{display:none}
+#tRe tbody tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px 12px;padding:14px;margin-bottom:10px;background:var(--card);border-radius:10px}
+#tRe td{display:block;border:0;padding:0;margin:0;text-align:start}
+#tRe td::before{content:attr(data-l);display:block;float:none;width:auto;margin:0 0 3px;font-size:13px;color:var(--mute);white-space:normal}
+#tRe td:has(input[type=checkbox]){display:flex;flex-direction:column}
+#tRe td:last-child{align-self:end}#tRe td:last-child::before{content:none}
 </style>
 <section class="view band" id="v-tax"><div class="wrap">
   <h2>稅務規劃</h2>
@@ -391,7 +398,7 @@ details{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;alig
   <div class="scroll"><table class="stack" id="tRe"></table></div>
   <button class="add" data-add="reTx">＋ 新增房地交易</button>
   <div class="scroll" style="margin-top:14px"><table class="stack" id="tReOut"></table></div>
-  <p class="note">適用 105 年以後取得的房地與預售屋。費用空白時，以成交價 3%、最高 30 萬元推計。自住優惠須本人、配偶或未成年子女設籍並居住滿 6 年，交易前 6 年內沒有出租或營業使用，且 6 年內沒用過這項優惠。繼承取得的房地，持有期間可以合併被繼承人的持有期間，取得成本則用繼承時的公告現值與評定現值，請自行換算後填入。</p>
+  <p class="note">土地增值稅：土地漲價總數額 ÷（前次移轉現值×物價指數）未達 1 倍課 20%、1 到 2 倍課 30%、2 倍以上課 40%，持有超過 20／30／40 年有減徵；勾選自住以 10% 計算（一生一次、一生一屋另有面積與持有條件）。換屋退稅：賣掉自住房屋後 2 年內買進新的自住房屋（先買後賣也可以），房地合一稅依「新屋價 ÷ 舊屋售價」比例退還、最多全退；土地增值稅在新購土地地價夠高時可以全額退還。兩者都要設籍並實際居住，新屋 5 年內不能出租、營業或再轉手。<br>適用 105 年以後取得的房地與預售屋。費用空白時，以成交價 3%、最高 30 萬元推計。自住優惠須本人、配偶或未成年子女設籍並居住滿 6 年，交易前 6 年內沒有出租或營業使用，且 6 年內沒用過這項優惠。繼承取得的房地，持有期間可以合併被繼承人的持有期間，取得成本則用繼承時的公告現值與評定現值，請自行換算後填入。</p>
 
   <p class="note">依 115 年度規定估算：免稅額 10.1 萬元（70 歲以上與未成年子女 15.15 萬元）、標準扣除額 13.6 萬元（有配偶 27.2 萬元）、薪資與身障特別扣除額 22.7 萬元、基本生活費每人 22 萬元、課稅級距 61／138／277／519 萬元、個人基本所得額扣除額 750 萬元。遺產稅免稅額 1,333 萬元、贈與稅每人每年 244 萬元，116 年起分別調高為 1,492 萬元與 273 萬元。這是簡化試算：未計財產交易損失、退職所得、交易前 3 年內的房地交易損失，以及未成年子女的遺產稅加扣年數。不構成稅務建議；實際申報以國稅局試算為準，複雜情況請洽會計師。</p>
 </div></section>
@@ -445,7 +452,7 @@ const DEMO={salary:110000,bonus:240000,otherInc:0,cash:600000,income:900000,newC
  pledges:[{name:"券商不限用途",type:"不限用途",loan:600000,rate:2.8,thr:130}],
  rows:[{sym:"0050",sh:20000,avg:60,div:12000,pl:0},{sym:"00878",sh:15000,avg:25,div:18000,pl:-1},{sym:"00631L",sh:10000,avg:30,div:0,pl:-1},{sym:"2330",sh:300,avg:1000,div:3600,pl:0},{sym:"00662",sh:18000,avg:21,div:0,pl:-1}],
  tax:{spouse:true,old0:false,old1:false,kids:2,u6:1,adultKids:0,par:0,par70:1,dis:0,care:0,sal0:"",sal1:1200000,int0:300000,int1:50000,div0:1800000,div1:200000,freq0:4,freq1:4,rent0:480000,rent1:0,oth0:0,oth1:0,ov0:1200000,ov1:0,don:50000,med:30000,ins:60000,insN:3,soc:80000,mort:"",rentPaid:0,lifeDeath:0,insOther:0,unlisted:0,nonCash:0,nw0:80000000,nw1:5000000,children:"",parAlive:1,gift0:2730000,gift1:0,giftYears:10,wh0:180000,wh1:90000,ovTax:0},
- reTx:[{name:"信義區套房",buy:"2022-03-15",sell:"2026-12-20",price:18800000,cost:15000000,fee:0,land:120000,self:false,inv:false}]};
+ reTx:[{name:"信義區套房",buy:"2022-03-15",sell:"2026-12-20",price:18800000,cost:15000000,fee:0,land:120000,prev:900000,self:false,inv:false,rebuy:0},{name:"自住三房（換屋）",buy:"2019-06-01",sell:"2027-02-01",price:32000000,cost:21000000,fee:600000,land:2600000,prev:2300000,self:true,inv:false,rebuy:38000000}]};
 const BLANK={salary:0,bonus:0,otherInc:0,cash:0,demo:false,expenses:[],assets:[],loans:[],pledges:[],rows:[],liveUrl:'',liveOff:false,tax:{},reTx:[]};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=clone(DEMO);
@@ -466,7 +473,7 @@ const TABLES={
  assets:{el:'tAst',cols:[['name','資產名稱','text'],['amt','目前價值','num']],blank:{name:'',amt:0}},
  loans:{el:'tLoan',cols:[['type','類型','sel',['房貸','信貸','車貸','信用卡分期','其他']],['name','名稱','text'],['bal','剩餘本金','num'],['rate','年利率 %','num'],['months','剩餘期數(月)','num'],['grace','寬限期剩餘(月)','num'],['method','還款方式','sel',['本息','本金']],['inv','用於投資','chk']],blank:{type:'信貸',name:'',bal:0,rate:0,months:0,grace:0,method:'本息',inv:false}},
  pledges:{el:'tPl',cols:[['name','帳戶名稱','text'],['type','類型','sel',['不限用途','銀行質押','融資']],['loan','借款金額','num'],['rate','年利率 %','num'],['thr','追繳線 %','num']],blank:{name:'',type:'不限用途',loan:0,rate:0,thr:130}},
- reTx:{el:'tRe',cols:[['name','物件','text'],['buy','取得日期','date'],['sell','出售日期（或預計）','date'],['price','成交價','num'],['cost','取得成本','num'],['fee','費用（仲介、代書等）','num'],['land','土地漲價總數額','num'],['self','自住滿 6 年','chk'],['inv','非自願、合建或都更','chk']],blank:{name:'',buy:'',sell:'',price:0,cost:0,fee:0,land:0,self:false,inv:false}},
+ reTx:{el:'tRe',cols:[['name','物件','text'],['buy','取得日期','date'],['sell','出售日期（或預計）','date'],['price','成交價','num'],['cost','取得成本','num'],['fee','費用（仲介、代書等）','num'],['land','土地漲價總數額','num'],['prev','前次移轉現值×物價指數（選填）','num'],['self','自住（設籍居住）','chk'],['inv','非自願、合建或都更','chk'],['rebuy','2 年內換購自住屋價（選填）','num']],blank:{name:'',buy:'',sell:'',price:0,cost:0,fee:0,land:0,prev:0,self:false,inv:false,rebuy:0}},
  rows:{el:'tHold',cols:[['sym','代號','list'],['sh','股數','num'],['avg','平均成本','num'],['div','已領現金股利','num'],['pl','質押帳戶','pl']],blank:{sym:'',sh:0,avg:0,div:0,pl:-1}}
 };
 const cell=(key,i,[f,label,type,opts],r)=>{const v=r[f];const a=`data-t="${key}" data-i="${i}" data-f="${f}" aria-label="${esc(label)}"`;
@@ -478,7 +485,7 @@ const cell=(key,i,[f,label,type,opts],r)=>{const v=r[f];const a=`data-t="${key}"
  if(type==='num')return `<input class="num" inputmode="decimal" ${a} value="${v?(Math.abs(v)>=1000?fmt(v):v):''}" style="text-align:right">`;
  return `<input ${a} value="${esc(v)}">`};
 function drawTable(key){const T=TABLES[key];$(T.el).innerHTML=`<thead><tr>${T.cols.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${S[key].map((r,i)=>`<tr>${T.cols.map(c=>`<td>${cell(key,i,c,r)}</td>`).join('')}<td><button class="x" data-del="${key}" data-i="${i}" aria-label="刪除">✕</button></td></tr>`).join('')||`<tr><td colspan="${T.cols.length+1}" class="tag">尚無資料</td></tr>`}</tbody>`}
-const drawTax=()=>{S.tax={...TAXBLANK,...(S.tax||{})};S.reTx=S.reTx||[];document.querySelectorAll('[data-tx]').forEach(e=>{const v=S.tax[e.dataset.tx];if(e.type==='checkbox')e.checked=!!v;else e.value=v===''||v==null||v===0?'':(Math.abs(v)>=1000?fmt(v):v)})};
+const drawTax=()=>{S.tax={...TAXBLANK,...(S.tax||{})};if(S.tax.v!==2){['div0','ov0','freq0'].forEach(k=>{if(S.tax[k]===0)S.tax[k]=''});S.tax.v=2};S.reTx=S.reTx||[];document.querySelectorAll('[data-tx]').forEach(e=>{const v=S.tax[e.dataset.tx];if(e.type==='checkbox')e.checked=!!v;else e.value=v===''||v==null||v===0?'':(Math.abs(v)>=1000?fmt(v):v)})};
 const drawAll=()=>{drawTax();Object.keys(TABLES).forEach(drawTable);['iSal','iBonus','iOther','iCash'].forEach(id=>{const k=$(id).dataset.k;$(id).value=S[k]?fmt(S[k]):''});$('demoTag').style.display=S.demo?'':'none'};
 
 /* ---------- finance math ---------- */
@@ -599,17 +606,24 @@ function render(){
  renderRe();
 }
 
+let DIVS=null,DIVD='';
+const isOverseas=c=>!!c&&((ETF[c]&&ETF[c].region==='US')||/B$/.test(c)||['00662','00830','00646','00757'].includes(c));
+function holdDivs(C){if(!DIVS)return null;return C.rows.filter(r=>r.sh>0).map(r=>{const c=r.q.c,d=c&&DIVS[c],ps=d?d[0]:0,n=d?d[1]:0,annual=r.sh*ps,foreign=isOverseas(c),payout=n?annual/n:0;
+ return{c,ps,n,annual,foreign,payout,nhi:!foreign&&payout>=20000?Math.min(payout,1e7)*0.0211*n:0,yld:r.price&&ps?ps/r.price:null}})}
+function divTaxCost(C,D){if(!D)return 0;const k='div0',sv=S.tax[k],cur=txInputs(C).P[0].div;
+ S.tax[k]=cur;const t1=txAll(C).best.total;S.tax[k]=Math.max(0,cur-D);const t0=txAll(C).best.total;S.tax[k]=sv;return t1-t0}
 function renderPort(C){
  const R=C.rows.filter(r=>r.sh>0||r.mv>0).map(r=>{const q=r.q,isE=/^00/.test(q.c||''),fee=r.mv*(0.001425+(isE?0.001:0.003)),cost=r.sh*r.avg;
   const pnl=cost?r.mv-fee-cost:0,today=q.prev&&q.price!=null&&r.sh?(q.price-q.prev)*r.sh:0;
   return{r,q,cost,pnl,pnlP:cost?pnl/cost:null,today,prevMV:q.prev&&r.sh?q.prev*r.sh:0,chg:q.prev&&q.price!=null?q.price/q.prev-1:null,
    r20:q.c20&&q.price!=null?q.price/q.c20-1:null,ytd:q.cy&&q.price!=null?q.price/q.cy-1:null}});
+ const H=holdDivs(C),HM={};(H||[]).forEach(h=>{if(h.c)HM[h.c]=h});
  const MV=R.reduce((a,x)=>a+x.r.mv,0),CO=R.reduce((a,x)=>a+x.cost,0),TD=R.reduce((a,x)=>a+x.today,0),PM=R.reduce((a,x)=>a+x.prevMV,0),PL=R.reduce((a,x)=>a+x.pnl,0);
  const set=(id,t,c)=>{const e=$(id);e.textContent=t;e.className='num '+(c||'')};
  set('kT',sg(TD),cs(TD));set('kTP',PM?pcs(TD/PM):'',cs(TD));set('kP',sg(PL),cs(PL));set('kPP',CO?pcs(PL/CO):'',cs(PL));
  set('kM',fmt(MV));$('kC').textContent='成本 '+fmt(CO);
  const g=k=>`data-g="${k}"${seg===k?' class="show"':''}`,G=(k,cls)=>`data-g="${k}" class="${seg===k?'show ':''}${cls||''}"`;
- const head=`<thead><tr><th>庫存股</th><th ${g('pl')}>今日損益</th><th ${g('pl')}>股價<br>漲跌幅</th><th ${g('pl')}>總損益<br>報酬率</th><th ${g('cost')}>股數</th><th ${g('cost')}>均價<br>總成本</th><th ${g('cost')}>市值<br>佔比</th><th ${g('perf')}>近20日<br>漲幅</th><th ${g('perf')}>今年以來<br>漲幅</th><th ${g('perf')}>現金股利<br>收入(元)</th></tr></thead>`;
+ const head=`<thead><tr><th>庫存股</th><th ${g('pl')}>今日損益</th><th ${g('pl')}>股價<br>漲跌幅</th><th ${g('pl')}>總損益<br>報酬率</th><th ${g('cost')}>股數</th><th ${g('cost')}>均價<br>總成本</th><th ${g('cost')}>市值<br>佔比</th><th ${g('perf')}>今年以來<br>近20日</th><th ${g('perf')}>預估年股利<br>殖利率</th><th ${g('perf')}>已領股利<br>(元)</th></tr></thead>`;
  const body=R.map(x=>{const{r,q}=x,nm=q.name||(r.res.type==='etf'?r.res.e.name:r.res.key)||r.sym,c=q.c||r.sym,pv=PREV[c],fl=pv!=null&&q.price!=null&&pv!==q.price?' fl':'';
   return `<tr><td><b>${esc(nm)}</b><small>${esc(c)}${q.live?' ・即時':''}</small></td>
   <td ${G('pl',cs(x.today))}><span class="l1">${q.prev?sg(x.today):'—'}</span></td>
@@ -618,11 +632,17 @@ function renderPort(C){
   <td ${G('cost')}><span class="l1">${fmt(r.sh)}</span></td>
   <td ${G('cost')}><span class="l1">${r.avg?r.avg.toLocaleString('zh-TW',{maximumFractionDigits:2}):'—'}</span><span class="l2 m">${fmt(x.cost)} 元</span></td>
   <td ${G('cost')}><span class="l1">${fmt(r.mv)}</span><span class="l2 m">${MV?pc(r.mv/MV*100):''}</span></td>
-  <td ${G('perf',cs(x.r20))}><span class="l1">${pcs(x.r20)}</span></td>
-  <td ${G('perf',cs(x.ytd))}><span class="l1">${pcs(x.ytd)}</span></td>
-  <td ${G('perf')}><span class="l1">${fmt(num(r.div))}</span></td></tr>`}).join('');
+  <td ${G('perf')}><span class="l1 ${cs(x.ytd)}">${pcs(x.ytd)}</span><span class="l2 ${cs(x.r20)}">${pcs(x.r20)}</span></td>
+  <td ${G('perf')}>${(()=>{const h=HM[c];return h&&h.annual?`<span class="l1">${fmt(h.annual)}</span><span class="l2 m">${h.yld?pc(h.yld*100):''}${h.foreign?'・海外':''}</span>`:`<span class="l1">${DIVS?'不配息':'—'}</span>`})()}</td>
+  <td ${G('perf')}><span class="l1">${num(r.div)?fmt(num(r.div)):'—'}</span></td></tr>`}).join('');
  $('pf').innerHTML=head+'<tbody>'+(body||'<tr><td colspan="10" class="tag">還沒有持股。按「編輯持股」新增。</td></tr>')+'</tbody>';
  R.forEach(x=>{if(x.q.c&&x.q.price!=null)PREV[x.q.c]=x.q.price});
+ // dividend after-tax line
+ if(H){const dom=H.filter(h=>!h.foreign).reduce((a,h)=>a+h.annual,0),ovs=H.filter(h=>h.foreign).reduce((a,h)=>a+h.annual,0),nhi=H.reduce((a,h)=>a+h.nhi,0);
+  if(dom+ovs>0){let cost=0;try{cost=divTaxCost(C,dom)}catch(e){}
+   const net=dom-cost-nhi,thin=!txInputs(C).P[0].sal&&!num(S.tax.int0);
+   $('divLine').innerHTML=`依近一年配息，預估一年現金股利 <b class="num">${fmt(dom+ovs)}</b> 元。`+(dom?`國內股利 ${fmt(dom)} 元${cost>=0?`讓所得稅多約 ${fmt(cost)} 元`:`可多退稅約 ${fmt(-cost)} 元（8.5% 抵減）`}${nhi?`，補充保費約 ${fmt(nhi)} 元`:''}，稅後約 <b class="num">${fmt(net)}</b> 元，每 100 元實拿 ${(net/dom*100).toFixed(0)} 元。`:'')+(ovs?`海外 ETF 配息 ${fmt(ovs)} 元屬海外所得，全戶全年未達 100 萬元不計入最低稅負。`:'')+`股價上漲的價差目前免所得稅。`+(thin?' <a href="#tax">到「稅務規劃」填入薪資等其他所得</a>，稅後金額會更準。':'');}
+  else $('divLine').textContent=''} else $('divLine').textContent='';
  const live=Object.keys(LIVE).length&&liveOn()&&LIVET;
  $('qs').classList.toggle('live',!!live);
  $('qsText').textContent=live?`即時報價・更新 ${LIVET}`:(PRICES?`收盤價・${PDATE}${liveOn()?(marketOpen()?'（即時報價連線中…）':'（非交易時間）'):''}`:'尚未載入報價，暫以平均成本計算');
@@ -631,15 +651,17 @@ function renderPort(C){
 /* ---------- tax planning (115 年度) ---------- */
 const TXR={ex:101000,ex70:151500,exKid:151500,std:136000,salD:227000,disD:227000,savD:270000,eduD:25000,kid1:150000,kid2:225000,careD:180000,rentD:180000,insCap:24000,mortCap:300000,basic:220000,divCr:.085,divCap:80000,divSep:.28,amtEx:7500000,ovMin:1000000,lifeEx:37400000,nhi:.0211,nhiMin:20000,nhiCap:10000000,
  est:{ex26:13330000,ex27:14920000,gift26:2440000,gift27:2730000,sp:5530000,par:1380000,ch:560000,fun:1380000,eb:[[56210000,.1],[112420000,.15],[Infinity,.2]],gb:[[28110000,.1],[56210000,.15],[Infinity,.2]]}};
-const TAXBLANK={spouse:false,old0:false,old1:false,kids:0,u6:0,adultKids:0,par:0,par70:0,dis:0,care:0,sal0:'',sal1:0,int0:0,int1:0,div0:0,div1:0,freq0:0,freq1:0,rent0:0,rent1:0,oth0:0,oth1:0,ov0:0,ov1:0,wh0:0,wh1:0,ovTax:0,don:0,med:0,ins:0,insN:0,soc:0,mort:'',rentPaid:0,lifeDeath:0,insOther:0,unlisted:0,nonCash:0,nw0:'',nw1:0,children:'',parAlive:0,gift0:0,gift1:0,giftYears:0};
+const TAXBLANK={spouse:false,old0:false,old1:false,kids:0,u6:0,adultKids:0,par:0,par70:0,dis:0,care:0,sal0:'',sal1:0,int0:0,int1:0,div0:'',div1:0,freq0:'',freq1:0,rent0:0,rent1:0,oth0:0,oth1:0,ov0:'',ov1:0,wh0:0,wh1:0,ovTax:0,don:0,med:0,ins:0,insN:0,soc:0,mort:'',rentPaid:0,lifeDeath:0,insOther:0,unlisted:0,nonCash:0,nw0:'',nw1:0,children:'',parAlive:0,gift0:0,gift1:0,giftYears:0};
 const mrate=x=>{if(x<=0)return 0;for(const[c,r]of BR)if(x<=c)return r;return .4};
 const brk=(x,b)=>{let t=0,p=0;for(const[c,r]of b){if(x<=p)break;t+=(Math.min(x,c)-p)*r;p=c}return t};
 function txInputs(C){const T=S.tax,sp=!!T.spouse;
  const salAuto=num(S.salary)*12+num(S.bonus);
  const mortAuto=(C?C.loans:[]).filter(l=>l.type==='房貸').reduce((a,l)=>a+num(l.bal)*num(l.rate)/100,0);
  const v=(k,d)=>T[k]===''||T[k]==null?d:num(T[k]);
- const P=[0,1].map(i=>({sal:i===0?v('sal0',salAuto):sp?num(T.sal1):0,int:i&&!sp?0:num(T['int'+i]),div:i&&!sp?0:num(T['div'+i]),freq:num(T['freq'+i]),rent:i&&!sp?0:num(T['rent'+i]),oth:i&&!sp?0:num(T['oth'+i]),ov:i&&!sp?0:num(T['ov'+i])}));
- return{T,sp,P,salAuto,mortAuto,mort:v('mort',mortAuto),kids:num(T.kids),u6:Math.min(num(T.u6),num(T.kids)),ak:num(T.adultKids),par:num(T.par),par70:num(T.par70),dis:num(T.dis),care:num(T.care)}}
+ const H=C?holdDivs(C):null,divAutoV=H?H.filter(h=>!h.foreign).reduce((a,h)=>a+h.annual,0):0,ovAutoV=H?H.filter(h=>h.foreign).reduce((a,h)=>a+h.annual,0):0,nhiAutoV=H?H.reduce((a,h)=>a+h.nhi,0):0;
+ const P=[0,1].map(i=>({sal:i===0?v('sal0',salAuto):sp?num(T.sal1):0,int:i&&!sp?0:num(T['int'+i]),div:i===0?v('div0',divAutoV):sp?num(T.div1):0,freq:num(T['freq'+i]),rent:i&&!sp?0:num(T['rent'+i]),oth:i&&!sp?0:num(T['oth'+i]),ov:i===0?v('ov0',ovAutoV):sp?num(T.ov1):0}));
+ const divAuto=(T.div0===''||T.div0==null)&&!!H;
+ return{T,sp,P,salAuto,mortAuto,divAutoV,ovAutoV,nhiAutoV,divAuto,mort:v('mort',mortAuto),kids:num(T.kids),u6:Math.min(num(T.u6),num(T.kids)),ak:num(T.adultKids),par:num(T.par),par70:num(T.par70),dis:num(T.dis),care:num(T.care)}}
 function txCalc(I,mode,sp,divMode,noRich){const{T,P}=I,ppl=I.sp?[0,1]:[0];
  const rentInc=p=>p.rent*0.57;
  const grossOf=(p,i)=>p.sal+p.int+(divMode==='comb'?p.div:0)+rentInc(p)+p.oth;
@@ -679,7 +701,7 @@ function txAll(C){const I=txInputs(C),modes=I.sp?TXMODES:TXMODES.slice(0,1),R=[]
  modes.forEach(([m,p,l])=>{const row={label:l,c:{}};['comb','sep'].forEach(d=>row.c[d]=txCalc(I,m,p,d));R.push(row)});
  let best=null;R.forEach(r=>['comb','sep'].forEach(d=>{const x=r.c[d];if(!best||x.total<best.total-0.5)best=x}));
  const base=R[0].c.comb;
- const nhi=[0,1].filter(i=>i===0||I.sp).map(i=>{const p=I.P[i],f=Math.max(1,Math.round(p.freq||1)),per=p.div/f;return{who:i?'配偶':'本人',div:p.div,f,per,fee:per>=TXR.nhiMin?Math.min(per,TXR.nhiCap)*TXR.nhi*f:0}});
+ const nhi=[0,1].filter(i=>i===0||I.sp).map(i=>{const p=I.P[i];if(i===0&&I.divAuto)return{who:'本人（依持股各檔計算）',div:p.div,f:0,per:null,fee:I.nhiAutoV};const f=Math.max(1,Math.round(p.freq||1)),per=p.div/f;return{who:i?'配偶':'本人',div:p.div,f,per,fee:per>=TXR.nhiMin?Math.min(per,TXR.nhiCap)*TXR.nhi*f:0}});
  return{I,R,best,base,nhi,nhiAll:nhi.reduce((a,x)=>a+x.fee,0),has:I.P.some(p=>p.sal+p.int+p.div+p.rent+p.oth+p.ov>0)}}
 function estateCalc(I,C,yearEx,giftOut){const T=I.T,E=TXR.est;
  const nw0=(T.nw0===''||T.nw0==null?(C?C.nw:0):num(T.nw0))-giftOut,nw1=I.sp?num(T.nw1):0;
@@ -692,7 +714,8 @@ function renderTax(C){const X=txAll(C),{I,R,best,base}=X,T=I.T;
  document.querySelectorAll('#v-tax .spcol').forEach(e=>e.style.display=I.sp?'':'none');
  $('tx_mort').placeholder=I.mortAuto?fmt(I.mortAuto)+'（由房貸估算）':'';
  document.querySelector('[data-tx=sal0]').placeholder=I.salAuto?fmt(I.salAuto):'';
- $('txSalNote').textContent=(T.sal0===''&&I.salAuto?`本人薪資留空時，用「收支」的月收入 × 12 + 年終 = ${fmt(I.salAuto)} 元。`:'')+' 租金收入以 43% 必要費用計算，股利一年發放次數用來估算補充保費。';
+ $('txSalNote').textContent=(T.sal0===''&&I.salAuto?`本人薪資留空時，用「收支」的月收入 × 12 + 年終 = ${fmt(I.salAuto)} 元。`:'')+(I.divAuto&&I.divAutoV?` 本人股利、海外所得留空時，依「庫存股」近一年配息估算（國內 ${fmt(I.divAutoV)} 元、海外 ${fmt(I.ovAutoV)} 元）。`:'')+' 租金收入以 43% 必要費用計算，股利一年發放次數用來估算補充保費。';
+ document.querySelector('[data-tx=div0]').placeholder=I.divAutoV?fmt(I.divAutoV)+'（持股）':'';document.querySelector('[data-tx=ov0]').placeholder=I.ovAutoV?fmt(I.ovAutoV)+'（持股）':'';document.querySelector('[data-tx=freq0]').placeholder=I.divAuto?'依持股':'';
  $('tx_nw0').placeholder=C?fmt(C.nw)+'（總覽的淨資產）':'';
  $('tx_ch').placeholder=String(I.kids+I.ak);
  const money=v=>v<0?'退 '+fmt(-v):fmt(v);
@@ -711,7 +734,7 @@ function renderTax(C){const X=txAll(C),{I,R,best,base}=X,T=I.T;
   b.mode==='joint'?line('綜合所得淨額',fmt(b.mainNet),'tot'):line('主申報淨額',fmt(b.mainNet))+line('分開計稅者淨額',fmt(b.sepNet)),
   line('一般所得稅額'+(b.mode==='joint'?'':'（兩部分合計）'),fmt(b.mainTax+b.sepTax)),b.divSepTax?line('股利分開計稅 28%','+'+fmt(b.divSepTax)):'',b.credit?line('股利可抵減稅額 8.5%（上限 8 萬）','−'+fmt(b.credit),'minus'):'',b.amtAdd?line('最低稅負補繳','+'+fmt(b.amtAdd)):'',line(b.total<0?'預估可退稅':'預估應繳',money(Math.round(b.total)),'tot')].join('')+'</tbody>';
  $('txAmtT').innerHTML='<tbody>'+[line('綜合所得淨額',fmt(b.mainNet+b.sepNet)),b.divMode==='sep'?line('分開計稅的股利','+'+fmt(b.divAll)):'',line('海外所得'+(b.ov>0&&b.ov<TXR.ovMin?'（未達 100 萬，不計入）':''),b.ov>=TXR.ovMin?'+'+fmt(b.ov):fmt(0)),num(T.lifeDeath)>TXR.lifeEx?line('保險死亡給付超過 3,740 萬部分','+'+fmt(num(T.lifeDeath)-TXR.lifeEx)):'',num(T.insOther)?line('其他保險給付','+'+fmt(num(T.insOther))):'',num(T.unlisted)?line('未上市股票、私募基金交易所得','+'+fmt(num(T.unlisted))):'',num(T.nonCash)?line('非現金捐贈','+'+fmt(num(T.nonCash))):'',line('基本所得額',fmt(b.basicInc),'tot'),line('基本稅額 =（基本所得額 − 750 萬）× 20%',fmt(b.basicTax)),line('一般所得稅額',fmt(b.general2)),line('差額（基本稅額 − 一般所得稅額）',fmt(b.amtDiff)),b.ftcLimit>0||num(T.ovTax)?line(`國外已繳稅額扣抵（上限 ${fmt(b.ftcLimit)}）`,'−'+fmt(b.ftc),'minus'):'',line('需補繳',fmt(b.amtAdd),'tot')].join('')+'</tbody>';
- $('txNhiT').innerHTML='<thead><tr><th>對象</th><th class="n">全年股利</th><th class="n">每次約</th><th class="n">補充保費</th></tr></thead><tbody>'+X.nhi.map(x=>`<tr><td>${x.who}</td><td class="n num">${fmt(x.div)}</td><td class="n num">${fmt(x.per)}</td><td class="n num">${fmt(x.fee)}</td></tr>`).join('')+'</tbody>';
+ $('txNhiT').innerHTML='<thead><tr><th>對象</th><th class="n">全年股利</th><th class="n">每次約</th><th class="n">補充保費</th></tr></thead><tbody>'+X.nhi.map(x=>`<tr><td>${x.who}</td><td class="n num">${fmt(x.div)}</td><td class="n num">${x.per==null?'各檔分開':fmt(x.per)}</td><td class="n num">${fmt(x.fee)}</td></tr>`).join('')+'</tbody>';
  // tips
  const tips=[];
  if(sv>=1)tips.push(['ok',`改用「${txLabel(best)}」，比全部合併、股利合併少繳約 ${fmt(sv)} 元。`]);
@@ -722,7 +745,7 @@ function renderTax(C){const X=txAll(C),{I,R,best,base}=X,T=I.T;
  if(best.ftc>0)tips.push(['',`國外已繳稅額可扣抵最低稅負 ${fmt(best.ftc)} 元${num(T.ovTax)>best.ftc?`（已繳 ${fmt(num(T.ovTax))} 元，超過扣抵上限的部分不能用）`:''}。`]);
  if(best.amtAdd>0)tips.push(['bd',`基本所得額 ${fmt(best.basicInc)} 元超過 750 萬元，最低稅負需補繳約 ${fmt(best.amtAdd)} 元。這時總稅額由基本稅額決定，改變夫妻計稅方式通常省不到稅；能降低的是基本所得額本身，例如海外所得、保險給付、非現金捐贈的時點與金額。`]);
  if(best.ov>=800000&&best.ov<TXR.ovMin)tips.push(['',`海外所得 ${fmt(best.ov)} 元，接近 100 萬元門檻；一個申報戶全年達 100 萬元會全數計入基本所得額。`]);
- const hit=X.nhi.filter(x=>x.fee>0);if(hit.length)tips.push(['',`${hit.map(x=>x.who).join('、')}每次領股利約 ${hit.map(x=>fmt(x.per)).join('、')} 元，單次達 2 萬元會被扣 2.11% 補充保費，一年約 ${fmt(X.nhiAll)} 元。`]);
+ const hit=X.nhi.filter(x=>x.fee>0);if(hit.length)tips.push(['',`單次股利達 2 萬元會被扣 2.11% 補充保費，${hit.map(x=>x.who.replace(/（.*）/,'')).join('、')}一年約 ${fmt(X.nhiAll)} 元。`]);
  if(I.kids>0)tips.push(['ok',`115 年度起未成年子女免稅額提高到每人 15.15 萬元，已計入。`]);
  $('txTips').innerHTML=tips.map(([c,t])=>`<li class="${c}">${t}</li>`).join('');
  }
@@ -748,16 +771,20 @@ function reCalc(r){const P=num(r.price),Cst=num(r.cost),L=num(r.land);let F=num(
  const now=taxAt(sd);
  let m=(sd.getFullYear()-b.getFullYear())*12+sd.getMonth()-b.getMonth();if(sd.getDate()<b.getDate())m--;m=Math.max(0,m);
  let next=null;for(const n of [2,5,6,10]){const d=new Date(after(n));d.setDate(d.getDate()+1);if(d>sd){const t=taxAt(d);if(t.tax<now.tax-1){next={date:d,...t,save:now.tax-t.tax};break}}}
- return{gain,F,est,held:`${Math.floor(m/12)} 年 ${m%12} 個月`,...now,next}}
+ const yrs=m/12,a=L,bb=num(r.prev);let lvt=null;
+ if(a>0&&bb>0){if(r.self)lvt=a*0.1;else{const k=yrs>40?[.26,.06,.32,.18]:yrs>30?[.27,.07,.34,.21]:yrs>20?[.28,.08,.36,.24]:[.3,.1,.4,.3],x=a/bb;lvt=x<1?a*.2:x<2?a*k[0]-bb*k[1]:a*k[2]-bb*k[3]}}
+ const nb=num(r.rebuy),refund=nb>0&&r.self?now.tax*Math.min(1,nb/P):0;
+ return{gain,F,est,held:`${Math.floor(m/12)} 年 ${m%12} 個月`,...now,next,lvt,refund,lvtRefund:nb>0&&r.self&&lvt?lvt:0}}
 const ymd=d=>`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
 function renderRe(){const R=(S.reTx||[]).map(r=>({r,x:reCalc(r)}));
  const ok=R.filter(o=>o.x);if(!ok.length){$('tReOut').innerHTML='';return}
- $('tReOut').innerHTML='<thead><tr><th>物件</th><th>持有期間</th><th class="n">課稅所得</th><th class="n">稅率</th><th class="n">房地合一稅</th><th>等一等可以省多少</th></tr></thead><tbody>'+ok.map(({r,x})=>`<tr><td>${esc(r.name||'房地')}</td><td>${x.held}</td><td class="n num">${fmt(x.base)}${x.est?'<br><small class="tag">費用以 3% 推計 '+fmt(x.F)+'</small>':''}${x.self?'<br><small class="tag">已減自住免稅 400 萬</small>':''}</td><td class="n num">${Math.round(x.rate*100)}%</td><td class="n num">${fmt(x.tax)}</td><td>${x.next?`${ymd(x.next.date)} 以後出售，稅率降為 ${Math.round(x.next.rate*100)}%，少繳約 <b class="num ok">${fmt(x.next.save)}</b> 元`:(x.gain<=0?'沒有獲利，不必繳稅':'已是最低稅率')}</td></tr>`).join('')+`<tr style="font-weight:700"><td>合計</td><td></td><td></td><td></td><td class="n num">${fmt(ok.reduce((a,o)=>a+o.x.tax,0))}</td><td></td></tr></tbody>`}
+ const sum=k=>ok.reduce((a,o)=>a+(o.x[k]||0),0),anyL=ok.some(o=>o.x.lvt!=null),anyR=ok.some(o=>o.x.refund||o.x.lvtRefund);
+ $('tReOut').innerHTML='<thead><tr><th>物件</th><th>持有期間</th><th class="n">房地合一稅</th>'+(anyL?'<th class="n">土地增值稅</th>':'')+(anyR?'<th class="n">換屋可退</th>':'')+'<th>等一等可以省多少</th></tr></thead><tbody>'+ok.map(({r,x})=>`<tr><td>${esc(r.name||'房地')}</td><td>${x.held}</td><td class="n num">${fmt(x.tax)}<br><small class="tag">課稅所得 ${fmt(x.base)}・${Math.round(x.rate*100)}%${x.est?'・費用以 3% 推計':''}${x.self?'・已減自住 400 萬':''}</small></td>`+(anyL?`<td class="n num">${x.lvt!=null?fmt(x.lvt)+(r.self?'<br><small class="tag">自用 10%</small>':''):'<small class="tag">填前次移轉現值可試算</small>'}</td>`:'')+(anyR?`<td class="n num ok">${x.refund||x.lvtRefund?fmt(x.refund+x.lvtRefund):'—'}</td>`:'')+`<td>${x.next?`${ymd(x.next.date)} 以後出售，稅率降為 ${Math.round(x.next.rate*100)}%，少繳約 <b class="num ok">${fmt(x.next.save)}</b> 元`:(x.gain<=0?'沒有獲利，不必繳稅':'已是最低稅率')}</td></tr>`).join('')+`<tr style="font-weight:700"><td>合計</td><td></td><td class="n num">${fmt(sum('tax'))}</td>`+(anyL?`<td class="n num">${fmt(sum('lvt'))}</td>`:'')+(anyR?`<td class="n num ok">${fmt(sum('refund')+sum('lvtRefund'))}</td>`:'')+`<td></td></tr></tbody>`}
 
 /* ---------- events ---------- */
 function sync(){S.demo=false;$('demoTag').style.display='none';save();render()}
 document.addEventListener('input',e=>{const t=e.target;
- if(t.dataset.tx){const k=t.dataset.tx;S.tax[k]=t.type==='checkbox'?t.checked:(t.value.trim()===''&&(k==='sal0'||k==='mort'||k==='nw0'||k==='children')?'':num(t.value));sync();return}
+ if(t.dataset.tx){const k=t.dataset.tx;S.tax[k]=t.type==='checkbox'?t.checked:(t.value.trim()===''&&['sal0','mort','nw0','children','div0','ov0','freq0'].includes(k)?'':num(t.value));sync();return}
  if(t.dataset.t){const r=S[t.dataset.t][+t.dataset.i],f=t.dataset.f,type=TABLES[t.dataset.t].cols.find(c=>c[0]===f)[2];
   r[f]=type==='num'?num(t.value):type==='chk'?t.checked:type==='pl'?+t.value:t.value;
   if(t.dataset.t==='pledges'&&f==='name')drawTable('rows');
@@ -797,6 +824,7 @@ async function poll(){if(polling||!liveOn()||!marketOpen())return;const codes=[.
   if(!Array.isArray(d))return;d.forEach(q=>{if(q&&q.c)LIVE[q.c]={z:typeof q.z==='number'?q.z:null,y:typeof q.y==='number'?q.y:null,n:q.n||''}});LIVET=twNow().s;render()}
  catch(err){if(!LIVET)$('qsText').textContent='即時報價暫時連不上，先顯示收盤價。'}finally{polling=false}}
 setInterval(poll,1000);
+fetch('data/dividends.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.d){DIVS=d.d;DIVD=d.to;render()}}).catch(()=>{});
 fetch('data/prices.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.p)return;PRICES=d.p;PDATE=d.date;for(const c in d.p){const n=d.p[c][0];if(n&&!NAME2CODE[n])NAME2CODE[n]=c}render();poll()}).catch(()=>{render()});
 const VIEWS=['overview','cashflow','debt','pledge','invest','tax'];
 function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'overview';VIEWS.forEach(x=>{$('v-'+x).classList.toggle('on',x===v)});document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)&&a.setAttribute('aria-current','page'))}
