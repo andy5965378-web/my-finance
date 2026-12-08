@@ -5,6 +5,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for u in "https://cpx.cbc.gov.tw/api/OpenData/FTDOpenData_Day" "https://cpx.cbc.gov.tw/api/OpenData/OAS?set_id=7232" "https://www.cbc.gov.tw/tw/cp-520-36599-75987-1.html"; do
-            echo "=== $u"; curl -sS -m 40 -A "Mozilla/5.0" -D /tmp/h "$u" -o /tmp/b || true; head -4 /tmp/h; echo "bytes $(wc -c </tmp/b)"; head -c 1200 /tmp/b; echo; echo "... TAIL:"; tail -c 400 /tmp/b; echo; done
-          echo "=== links on 520 page"; grep -oE 'href="[^"]*(xls|csv|ods|xlsx|zip)[^"]*"' /tmp/b | head -20 || true
+          pip install -q xlrd==2.0.1
+          curl -sS -m 60 -A "Mozilla/5.0" -o /tmp/d.xls "https://www.cbc.gov.tw/Public/Data/economic/statistic/fx/%E6%97%A5%E8%B3%87%E6%96%99%20(2002%E5%B9%B4%E8%BF%84%E4%BB%8A).xls"
+          ls -la /tmp/d.xls; file /tmp/d.xls
+          python3 - <<'PY'
+          import xlrd
+          b=xlrd.open_workbook('/tmp/d.xls')
+          for sh in b.sheets():
+              print('SHEET',sh.name,sh.nrows,sh.ncols)
+              for r in list(range(0,8))+list(range(sh.nrows-3,sh.nrows)):
+                  if r<sh.nrows: print(r,[sh.cell_value(r,c) for c in range(min(sh.ncols,14))])
+          PY
