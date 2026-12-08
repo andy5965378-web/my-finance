@@ -1,0 +1,25 @@
+name: 暫時：測試股利資料
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import json,urllib.request
+          UA={"User-Agent":"Mozilla/5.0"}
+          def get(u):
+              return json.loads(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=60).read().decode('utf-8-sig'))
+          j=get("https://www.twse.com.tw/exchangeReport/TWT49U?response=json&strDate=20251201&endDate=20261207")
+          print("TWT49U stat",j.get("stat"),"fields",j.get("fields"),"rows",len(j.get("data") or []))
+          for r in (j.get("data") or []):
+              if r[1] in ("0050","0056","00878","2330","2881","00662","00830","00919","00735","009811","009805"):print(r)
+          sw=get("https://www.tpex.org.tw/openapi/swagger.json")
+          for p,v in sw.get("paths",{}).items():
+              s=json.dumps(v,ensure_ascii=False)
+              if any(k in s for k in ("除權","除息","股利","收益分配")):print("TPEX",p,list(v.values())[0].get("summary"))
+          sw=get("https://openapi.twse.com.tw/v1/swagger.json")
+          for p,v in sw.get("paths",{}).items():
+              s=json.dumps(v,ensure_ascii=False)
+              if any(k in s for k in ("除權","除息","股利","收益分配")):print("TWSE",p,list(v.values())[0].get("summary"))
+          PY
