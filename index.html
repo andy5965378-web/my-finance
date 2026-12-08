@@ -930,7 +930,7 @@ function parseGeneric(rows){let hi=rows.findIndex(r=>r.filter(x=>Object.values(G
  return{broker:'複委託／其他',tx,pos:{},n:tx.length}}
 async function readFile(f){if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('Excel 解析元件載入失敗，請改存成 CSV'));document.head.appendChild(s)});
   const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}).map(r=>r.map(x=>typeof x==='number'&&x>20000&&x<80000?x:x))}
- let t=await f.text();if(/�/.test(t)){try{t=new TextDecoder('big5').decode(await f.arrayBuffer())}catch(e){}}return parseCSV(t)}
+ let t=await f.text();if(/\uFFFD/.test(t)){try{t=new TextDecoder('big5').decode(await f.arrayBuffer())}catch(e){}}return parseCSV(t)}
 function parseRows(rows){if(rows.some(r=>r[1]==='Header'&&r[0]==='Trades')||rows.some(r=>r[0]==='Statement'&&r[1]==='Header'))return parseIB(rows);
  if(rows[0]&&rows[0].some(x=>/^RecordType$/i.test(String(x).trim()))&&rows[0].some(x=>/^TradeDate$/i.test(String(x).trim())))return parseFT(rows);return parseGeneric(rows)}
 const txKey=x=>[x.t,x.d,x.sym,x.q||0,Math.round((x.amt||0)*100),x.r||''].join('|');
