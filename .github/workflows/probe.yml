@@ -5,5 +5,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for u in "https://rate.bot.com.tw/xrt/flcsv/0/L6M/USD" "https://rate.bot.com.tw/xrt/flcsv/0/2024-01/USD" "https://rate.bot.com.tw/xrt/flcsv/0/2024-01-02" "https://rate.bot.com.tw/xrt/quote/2024-01/USD" "https://stooq.com/q/l/?s=aapl.us,voo.us,2800.hk&f=sd2t2ohlcv&h&e=csv" "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXTAUS"; do
-            echo "=== $u"; curl -sS -m 30 -A "Mozilla/5.0" -D /tmp/h "$u" -o /tmp/b; head -3 /tmp/h; echo "bytes $(wc -c </tmp/b)"; head -c 700 /tmp/b | iconv -f utf-8 -t utf-8 -c; echo; done
+          for u in "https://cpx.cbc.gov.tw/api/OpenData/FTDOpenData_Day" "https://cpx.cbc.gov.tw/api/OpenData/OAS?set_id=7232" "https://www.cbc.gov.tw/tw/cp-520-36599-75987-1.html"; do
+            echo "=== $u"; curl -sS -m 40 -A "Mozilla/5.0" -D /tmp/h "$u" -o /tmp/b || true; head -4 /tmp/h; echo "bytes $(wc -c </tmp/b)"; head -c 1200 /tmp/b; echo; echo "... TAIL:"; tail -c 400 /tmp/b; echo; done
+          echo "=== links on 520 page"; grep -oE 'href="[^"]*(xls|csv|ods|xlsx|zip)[^"]*"' /tmp/b | head -20 || true
