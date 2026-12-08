@@ -50,14 +50,31 @@ nav.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--acc)}
 .tools button{min-height:38px;font-size:14px}
 #demoTag{margin:10px 0 0}
 #bk{display:none;margin-top:10px}
+.advbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:10px 12px;background:var(--card);border-radius:10px}.advbar button{min-height:38px;font-size:14px}.advbar details{flex-basis:100%;margin-top:0}
+#bAdvMode[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
 <header class="band"><div class="wrap">
   <h1>我的財務體檢</h1>
   <p class="sub">收入、房貸信貸、股票質押、持股損益與稅務放在一起看：你的淨資產多少、每月還剩多少、股市跌多少會被追繳、怎麼報稅最省。所有資料只存在你這台裝置的瀏覽器，不會上傳。</p>
   <div class="tools">
-    <button id="bDemo">載入範例</button><button data-report>產生規劃報告（PDF）</button><button id="bClear">全部清空</button><button id="bCopy">複製備份</button><button id="bRestore">貼上還原</button>
+    <button id="bAdvMode">顧問模式</button><button id="bDemo">載入範例</button><button data-report>產生規劃報告（PDF）</button><button id="bClear">全部清空</button><button id="bCopy">複製備份</button><button id="bRestore">貼上還原</button>
   </div>
   <div id="bk"><textarea id="bkText" rows="4" placeholder="把備份文字貼在這裡"></textarea><div class="tools"><button class="pri" id="bkGo">還原</button><span class="tag" id="bkMsg"></span></div></div>
+  <div id="advBar" class="advbar" style="display:none">
+    <label class="lab" for="profSel" style="margin:0">目前客戶</label>
+    <select id="profSel" style="width:auto;min-width:10em"></select>
+    <button id="profNew">＋ 新增客戶</button><button id="profRen">重新命名</button><button id="profDel">刪除</button>
+    <details id="advInfo"><summary>顧問資訊（顯示在報告上）</summary>
+      <div class="f2" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin-top:6px">
+        <div><label class="lab" for="aName">姓名</label><input id="aName" data-adv="name"></div>
+        <div><label class="lab" for="aTitle">職稱／證照</label><input id="aTitle" data-adv="title"></div>
+        <div><label class="lab" for="aOrg">公司／單位</label><input id="aOrg" data-adv="org"></div>
+        <div><label class="lab" for="aPhone">電話</label><input id="aPhone" data-adv="phone"></div>
+        <div><label class="lab" for="aMail">Email</label><input id="aMail" data-adv="mail"></div>
+      </div>
+      <p class="tag">每位客戶的資料分開存放，都只存在這台電腦的瀏覽器裡。換電腦時請用「複製備份」逐一帶走。</p>
+    </details>
+  </div>
   <p class="tag" id="demoTag">目前顯示的是範例家庭（所有數字都是示意），換成你自己的資料即可。</p>
   <nav class="tabs" aria-label="分頁">
     <a href="#overview">總覽</a><a href="#cashflow">收支</a><a href="#debt">資產與貸款</a><a href="#pledge">質押與融資</a><a href="#invest">庫存股</a><a href="#tax">稅務規劃</a>
@@ -238,6 +255,18 @@ details{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;alig
   @media(max-width:899px){.pf [data-g]:not(.show){display:none}}
   @media(min-width:900px){.seg{display:none}}
   @media(max-width:600px){.sum{padding:12px 0}.sum>div{padding:0 10px}.sum b{font-size:19px}.sum span,.sum small{font-size:12.5px}.pf td{padding:9px 6px}.pf td .l1{font-size:16px}}
+  .ovs{margin-top:28px;padding-top:6px;border-top:1px solid var(--line)}
+  .ovtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ovtools button,.btnlike{min-height:40px;font-size:15px}
+  .btnlike{display:inline-flex;align-items:center;border-radius:6px;padding:0 14px;cursor:pointer;background:var(--ink);color:var(--bg)}
+  .btnlike:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:0 0 0 12px;font-size:14px}.chip .x{min-height:34px;min-width:34px}
+  .ovman{background:var(--card);border-radius:10px;padding:12px;margin-top:10px}
+  .ovk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.ovk>div{background:var(--card);border-radius:10px;padding:12px}
+  .ovk span{display:block;font-size:13px;color:var(--mute)}.ovk b{display:block;font-size:22px;margin:2px 0}.ovk small{font-size:12.5px;color:var(--mute)}
+  .ovbar{position:relative;height:8px;border-radius:4px;background:color-mix(in oklab,var(--line) 70%,transparent);margin:6px 0 4px}.ovbar i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+  #ovPos td,#ovSales td{white-space:nowrap}#ovPos td:first-child{white-space:normal}
+  @media(max-width:700px){.ovk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:600px){#ovPos th:nth-child(3),#ovPos td:nth-child(3),#ovPos th:nth-child(5),#ovPos td:nth-child(5){display:none}}
   #edit{display:none;margin-top:16px;background:var(--card);border-radius:10px;padding:14px}
   #tHold td input{min-width:84px}#tHold td:first-child input{min-width:110px}#tHold select{min-width:100px}
   </style>
@@ -273,6 +302,43 @@ details{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;alig
   <div class="scroll"><table class="pf" id="pf"></table></div>
   <p class="tag" id="iWarn"></p>
 
+  <section class="ovs" id="ovSec" aria-labelledby="ovH">
+    <h3 id="ovH">海外帳戶（IB、Firstrade、複委託）</h3>
+    <p class="tag" style="margin:0 0 8px">匯入對帳單後，自動換算台幣、算出今年的海外所得、離 100 萬元門檻多遠，以及年底前賣出哪些虧損部位可以省稅。檔案只在你的瀏覽器裡處理，不會上傳。</p>
+    <div class="ovtools">
+      <label class="btnlike">匯入對帳單<input type="file" id="ovFile" accept=".csv,.xlsx,.xls,.txt" multiple hidden></label>
+      <select id="ovOwner" aria-label="帳戶持有人" style="width:auto"><option value="0">本人的帳戶</option><option value="1">配偶的帳戶</option></select>
+      <select id="ovMethod" aria-label="成本計算方法" style="width:auto"><option value="avg">成本：移動平均</option><option value="fifo">成本：先進先出</option></select>
+      <button id="ovManualBtn">手動輸入年度彙總</button>
+    </div>
+    <div id="ovManual" style="display:none" class="ovman">
+      <div class="f2" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">
+        <div><label class="lab" for="omY">年度</label><input id="omY" inputmode="numeric" class="num"></div>
+        <div><label class="lab" for="omO">持有人</label><select id="omO"><option value="0">本人</option><option value="1">配偶</option></select></div>
+        <div><label class="lab" for="omG">財產交易損益（台幣）</label><input id="omG" inputmode="numeric" class="num"></div>
+        <div><label class="lab" for="omD">股利（含已扣稅）</label><input id="omD" inputmode="numeric" class="num"></div>
+        <div><label class="lab" for="omI">利息</label><input id="omI" inputmode="numeric" class="num"></div>
+        <div><label class="lab" for="omT">國外已扣稅</label><input id="omT" inputmode="numeric" class="num"></div>
+      </div>
+      <p class="tag">複委託券商或銀行寄的「海外所得明細」已經換算成台幣，直接照抄即可。</p>
+      <button class="pri" id="omSave">加入</button>
+    </div>
+    <div id="ovAccts" class="chips"></div><p class="tag" id="ovMsg"></p>
+    <div id="ovBody" style="display:none">
+      <div id="ovSum"></div>
+      <div class="scroll"><table id="ovPos"></table></div>
+      <details><summary>今年的賣出明細</summary><div class="scroll"><table id="ovSales"></table></div></details>
+      <p class="note" id="ovNote"></p>
+    </div>
+    <details class="ovhelp"><summary>怎麼下載對帳單、怎麼計算</summary>
+      <ul class="tag">
+        <li><b>IB：</b>Portal → Performance &amp; Reports → Statements → Activity → 期間選「Annual」或自訂，格式選 <b>CSV</b>。有好幾年的話每年各下載一份一起匯入。</li>
+        <li><b>Firstrade：</b>Accounts → Tax Center → Download Account Information → <b>Excel CSV Files</b>，日期選從開戶到今天。</li>
+        <li><b>國內複委託：</b>在券商網站或 App 匯出「複委託交易明細」（CSV 或 Excel），要有成交日、代號、買賣別、股數、金額；或直接用「手動輸入年度彙總」照抄券商的海外所得明細。</li>
+      </ul>
+      <p class="note">換算規則：交易以交割日、配息以給付日的匯率換算台幣；股票交易所得算在交割日所屬年度，所以美股要在 12/30 前成交才算今年。匯率用中央銀行公布的銀行間即期匯率，稅法規定用臺灣銀行即期買賣中價，兩者通常相差不到 0.1%。成本可選移動平均或先進先出，選定後每年要一致。海外財產交易的虧損只能抵同一年度的財產交易所得，不能抵股利或利息，也不能延到以後年度。找不到成本證明的賣出，國稅局會以售價的 20% 認定所得。</p>
+    </details>
+  </section>
   <details id="lt"><summary>進階：ETF 穿透分析（實際持有哪些股票、ETF 重疊程度）</summary>
     <h3>地區曝險</h3><div class="stackbar" id="regBar"></div><div class="leg" id="regLeg"></div>
     <h3 id="expTitle">穿透後的個股曝險</h3>
@@ -470,6 +536,11 @@ const isUS=n=>/^[A-Z][A-Z.]*$/.test(n);
 const lab=n=>LBL[n]?n+' '+LBL[n]:n;
 
 const KEY="finCheckup.v1";let custom={};
+const PKEY=KEY+'.profiles',AKEY=KEY+'.advisor';
+let PROF={on:false,cur:'me',list:[{id:'me',name:'我自己'}]};try{PROF={...PROF,...JSON.parse(localStorage.getItem(PKEY)||'{}')}}catch(e){}
+const dataKey=id=>id==='me'?KEY:KEY+'.p.'+id,saveProf=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PROF))}catch(e){}};
+const profName=()=>(PROF.list.find(p=>p.id===PROF.cur)||{}).name||'';
+const advGet=()=>{try{return JSON.parse(localStorage.getItem(AKEY)||'{}')}catch(e){return{}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Math.round(n||0).toLocaleString('zh-TW');
 const pc=(n,d=1)=>(isFinite(n)?n:0).toFixed(d)+'%';
@@ -483,13 +554,13 @@ const DEMO={salary:110000,bonus:240000,otherInc:0,cash:600000,income:900000,newC
  loans:[{type:"房貸",name:"自住房貸",bal:9000000,rate:2.2,months:336,grace:0,method:"本息",inv:false},{type:"信貸",name:"信貸",bal:500000,rate:3.5,months:60,grace:0,method:"本息",inv:true}],
  pledges:[{name:"券商不限用途",type:"不限用途",loan:600000,rate:2.8,thr:130}],
  rows:[{sym:"0050",sh:20000,avg:60,div:12000,pl:0},{sym:"00878",sh:15000,avg:25,div:18000,pl:-1},{sym:"00631L",sh:10000,avg:30,div:0,pl:-1},{sym:"2330",sh:300,avg:1000,div:3600,pl:0},{sym:"00662",sh:18000,avg:21,div:0,pl:-1}],
- tax:{spouse:"",old0:false,old1:false,kids:2,u6:1,adultKids:0,par:0,par70:1,dis:0,care:0,sal0:"",sal1:"",int0:300000,int1:50000,div0:1800000,div1:200000,freq0:4,freq1:4,rent0:"",rent1:0,oth0:0,oth1:0,ov0:1200000,ov1:0,don:"",med:"",ins:"",insN:"",soc:80000,mort:"",v:3,rentPaid:0,lifeDeath:0,insOther:0,unlisted:0,nonCash:0,nw0:80000000,nw1:5000000,children:"",parAlive:1,gift0:2730000,gift1:0,giftYears:10,wh0:180000,wh1:90000,ovTax:0},
+ tax:{spouse:"",old0:false,old1:false,kids:2,u6:1,adultKids:0,par:0,par70:1,dis:0,care:0,sal0:"",sal1:"",int0:300000,int1:50000,div0:1800000,div1:200000,freq0:4,freq1:4,rent0:"",rent1:0,oth0:0,oth1:0,ov0:1200000,ov1:'',don:"",med:"",ins:"",insN:"",soc:80000,mort:"",v:3,rentPaid:0,lifeDeath:0,insOther:0,unlisted:0,nonCash:0,nw0:80000000,nw1:5000000,children:"",parAlive:1,gift0:2730000,gift1:0,giftYears:10,wh0:180000,wh1:90000,ovTax:''},
  reTx:[{name:"信義區套房",buy:"2022-03-15",sell:"2026-12-20",price:18800000,cost:15000000,fee:0,land:120000,prev:900000,self:false,inv:false,rebuy:0},{name:"自住三房（換屋）",buy:"2019-06-01",sell:"2027-02-01",price:32000000,cost:21000000,fee:600000,land:2600000,prev:2300000,self:true,inv:false,rebuy:38000000}]};
-const BLANK={salary:0,bonus:0,salary1:0,bonus1:0,otherInc:0,cash:0,demo:false,expenses:[],assets:[],loans:[],pledges:[],rows:[],liveUrl:'',liveOff:false,tax:{},reTx:[]};
+const BLANK={salary:0,bonus:0,salary1:0,bonus1:0,otherInc:0,cash:0,demo:false,expenses:[],assets:[],loans:[],pledges:[],rows:[],liveUrl:'',liveOff:false,tax:{},reTx:[],ovs:{method:'avg',accts:[],manual:[],px:{}}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=clone(DEMO);
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.rows){S={...clone(BLANK),...s};S.rows=S.rows.map(r=>r.sh!=null?r:{sym:r.sym,sh:0,avg:0,div:0,pl:r.pl??-1,mv:r.mv||0})}custom=JSON.parse(localStorage.getItem(KEY+'.c')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'.c',JSON.stringify(custom))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem(dataKey(PROF.cur))||'null');if(s&&s.rows){S={...clone(BLANK),...s};S.rows=S.rows.map(r=>r.sh!=null?r:{sym:r.sym,sh:0,avg:0,div:0,pl:r.pl??-1,mv:r.mv||0})}custom=JSON.parse(localStorage.getItem(KEY+'.c')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(dataKey(PROF.cur),JSON.stringify(S));localStorage.setItem(KEY+'.c',JSON.stringify(custom))}catch(e){}};
 const allEtf=()=>({...ETF,...custom});
 const resolve=sym=>{const s=String(sym||'').trim().replace(/\*/g,'');const E=allEtf();const up=s.toUpperCase();
  if(E[up])return{type:'etf',key:up,label:up+' '+E[up].name,e:E[up],lev:E[up].lev};
@@ -628,6 +699,7 @@ function render(){
   $('mxNote').textContent=best?`重疊最高：${best.a} 與 ${best.b}（${pc(best.ov,0)}）。`:''}
  renderPort(C);
  renderTax(C);
+ try{renderOvs(C)}catch(e){console.error(e)}
  renderRe();
  try{$('txCal').innerHTML='<tbody>'+buildCalendar(C).map(c=>`<tr><td style="white-space:nowrap">${c.when}</td><td style="text-align:left">${c.what}</td></tr>`).join('')+'</tbody>'}catch(e){}
 }
@@ -677,7 +749,7 @@ function renderPort(C){
 /* ---------- tax planning (115 年度) ---------- */
 const TXR={ex:101000,ex70:151500,exKid:151500,std:136000,salD:227000,disD:227000,savD:270000,eduD:25000,kid1:150000,kid2:225000,careD:180000,rentD:180000,insCap:24000,mortCap:300000,basic:220000,divCr:.085,divCap:80000,divSep:.28,amtEx:7500000,ovMin:1000000,lifeEx:37400000,nhi:.0211,nhiMin:20000,nhiCap:10000000,
  est:{ex26:13330000,ex27:14920000,gift26:2440000,gift27:2730000,sp:5530000,par:1380000,ch:560000,fun:1380000,eb:[[56210000,.1],[112420000,.15],[Infinity,.2]],gb:[[28110000,.1],[56210000,.15],[Infinity,.2]]}};
-const TAXBLANK={spouse:'',old0:false,old1:false,kids:0,u6:0,adultKids:0,par:0,par70:0,dis:0,care:0,sal0:'',sal1:'',int0:0,int1:0,div0:'',div1:'',freq0:'',freq1:0,rent0:'',rent1:0,oth0:0,oth1:0,ov0:'',ov1:'',lp0:0,lp1:0,wh0:0,wh1:0,ovTax:0,don:'',med:'',ins:'',insN:'',soc:0,mort:'',rentPaid:'',lifeDeath:0,insOther:0,unlisted:0,nonCash:0,nw0:'',nw1:0,children:'',parAlive:0,gift0:0,gift1:0,giftYears:0};
+const TAXBLANK={spouse:'',old0:false,old1:false,kids:0,u6:0,adultKids:0,par:0,par70:0,dis:0,care:0,sal0:'',sal1:'',int0:0,int1:0,div0:'',div1:'',freq0:'',freq1:0,rent0:'',rent1:0,oth0:0,oth1:0,ov0:'',ov1:'',lp0:0,lp1:0,wh0:0,wh1:0,ovTax:'',don:'',med:'',ins:'',insN:'',soc:0,mort:'',rentPaid:'',lifeDeath:0,insOther:0,unlisted:0,nonCash:0,nw0:'',nw1:0,children:'',parAlive:0,gift0:0,gift1:0,giftYears:0};
 const mrate=x=>{if(x<=0)return 0;for(const[c,r]of BR)if(x<=c)return r;return .4};
 const brk=(x,b)=>{let t=0,p=0;for(const[c,r]of b){if(x<=p)break;t+=(Math.min(x,c)-p)*r;p=c}return t};
 function txInputs(C){const T=S.tax;
@@ -689,12 +761,13 @@ function txInputs(C){const T=S.tax;
  const H=C?holdDivs(C):null,hs=(o,f)=>H?H.filter(h=>h.own===o&&h.foreign===f).reduce((a,h)=>a+h.annual,0):0;
  const dA=[hs(0,false),hs(1,false)],oA=[hs(0,true),hs(1,true)],nA=[0,1].map(o=>H?H.filter(h=>h.own===o).reduce((a,h)=>a+h.nhi,0):0);
  const kids=num(T.kids),ak=num(T.adultKids),par=num(T.par),par70=num(T.par70);
- const AUTO={sal0:[salAuto,'收支'],sal1:[sal1Auto,'收支'],div0:[dA[0],'庫存股'],div1:[dA[1],'庫存股'],ov0:[oA[0],'庫存股'],ov1:[oA[1],'庫存股'],rent0:[rentAuto,'房產月租金'],ins:[ex('保險'),'支出'],rentPaid:[ex('房租'),'支出'],med:[ex('醫療'),'支出'],don:[ex('捐贈'),'支出'],mort:[mortAuto,'房貸'],insN:[1+(sp?1:0)+kids+ak+par+par70,'申報戶人數']};
+ const OV=(S.ovs&&((S.ovs.accts||[]).length||(S.ovs.manual||[]).length)&&FX)?ovsCached().cur:null;
+ const AUTO={sal0:[salAuto,'收支'],sal1:[sal1Auto,'收支'],div0:[dA[0],'庫存股'],div1:[dA[1],'庫存股'],ov0:[oA[0]+(OV?OV.ov[0]:0),OV?'海外帳戶':'庫存股'],ov1:[oA[1]+(OV?OV.ov[1]:0),OV?'海外帳戶':'庫存股'],ovTax:[OV?OV.wh:0,'海外帳戶'],rent0:[rentAuto,'房產月租金'],ins:[ex('保險'),'支出'],rentPaid:[ex('房租'),'支出'],med:[ex('醫療'),'支出'],don:[ex('捐贈'),'支出'],mort:[mortAuto,'房貸'],insN:[1+(sp?1:0)+kids+ak+par+par70,'申報戶人數']};
  const isB=k=>T[k]===''||T[k]==null,v=k=>isB(k)?(AUTO[k]?AUTO[k][0]:0):num(T[k]);
- const P=[0,1].map(i=>{const on=i===0||sp,salRaw=on?v('sal'+i):0;return{salRaw,sal:Math.max(0,salRaw-Math.min(num(T['lp'+i]),LP_CAP)),int:on?num(T['int'+i]):0,div:on?v('div'+i):0,freq:num(T['freq'+i]),rent:on?(i===0?v('rent0'):num(T.rent1)):0,oth:on?num(T['oth'+i]):0,ov:on?v('ov'+i):0}});
+ const P=[0,1].map(i=>{const on=i===0||sp,salRaw=on?v('sal'+i):0;return{salRaw,sal:Math.max(0,salRaw-Math.min(num(T['lp'+i]),LP_CAP)),int:on?num(T['int'+i]):0,div:on?v('div'+i):0,freq:num(T['freq'+i]),rent:on?(i===0?v('rent0'):num(T.rent1)):0,oth:on?num(T['oth'+i]):0,ov:on?Math.max(0,v('ov'+i)+num(T['ovAdj'+i])):0}});
  const divAutoP=[0,1].map(i=>isB('div'+i)&&!!H);
  return{T,sp,P,AUTO,isB,salAuto,mortAuto,divAutoV:dA[0]+dA[1],ovAutoV:oA[0]+oA[1],nA,divAutoP,divAuto:divAutoP[0],nhiAutoV:nA[0]+nA[1],
-  ins:v('ins'),insN:v('insN'),don:v('don'),med:v('med'),rentPaid:v('rentPaid'),
+  ins:v('ins'),insN:v('insN'),ovTax:v('ovTax'),don:v('don'),med:v('med'),rentPaid:v('rentPaid'),
   mort:v('mort'),kids,u6:Math.min(num(T.u6),kids),ak,par,par70,dis:num(T.dis),care:num(T.care)}}
 function txCalc(I,mode,sp,divMode,noRich){const{T,P}=I,ppl=I.sp?[0,1]:[0];
  const rentInc=p=>p.rent*0.57;
@@ -726,7 +799,7 @@ function txCalc(I,mode,sp,divMode,noRich){const{T,P}=I,ppl=I.sp?[0,1]:[0];
  const ov=ppl.reduce((a,i)=>a+P[i].ov,0);
  const basicInc=mN+sN+(divMode==='sep'?divAll:0)+(ov>=TXR.ovMin?ov:0)+Math.max(0,num(T.lifeDeath)-TXR.lifeEx)+num(T.insOther)+num(T.unlisted)+num(T.nonCash);
  const basicTax=Math.max(0,basicInc-TXR.amtEx)*0.2,amtDiff=Math.max(0,basicTax-general2);
- const addon=basicInc-mN-sN-(divMode==='sep'?divAll:0),ftcLimit=ov>=TXR.ovMin&&addon>0?amtDiff*ov/addon:0,ftc=Math.min(num(T.ovTax),ftcLimit),amtAdd=Math.max(0,amtDiff-ftc);
+ const addon=basicInc-mN-sN-(divMode==='sep'?divAll:0),ftcLimit=ov>=TXR.ovMin&&addon>0?amtDiff*ov/addon:0,ftc=Math.min(I.ovTax,ftcLimit),amtAdd=Math.max(0,amtDiff-ftc);
  if(!noRich&&(careD+rentD)>0&&(rate>=0.2||divMode==='sep'||basicInc>TXR.amtEx))return{...txCalc(I,mode,sp,divMode,true),richOut:careD+rentD};
  return{mode,sp,divMode,grossAll,exAll,N,general,useItem,std,item,donD,insD,mortD,salDAll,sav,disD,eduD,kidD,careD,rentD,basicDiff,mainNet:mN,sepNet:sN,mainTax,sepTax,rate,divAll,divSepTax,credit,general2,incomeTax,ov,basicInc,basicTax,amtDiff,ftcLimit,ftc,amtAdd,total:incomeTax+amtAdd,richOut:0}}
 const TXMODES=[['joint',0,'全部合併'],['salSep',0,'本人薪資分開'],['salSep',1,'配偶薪資分開'],['allSep',0,'本人各類所得分開'],['allSep',1,'配偶各類所得分開']];
@@ -749,7 +822,7 @@ function renderTax(C){const X=txAll(C),{I,R,best,base}=X,T=I.T;
  document.querySelector('[data-tx=spouse]').checked=I.sp;
  const used=[];for(const k in I.AUTO){const el=document.querySelector(`[data-tx=${k}]`),[val,src]=I.AUTO[k];if(!el)continue;
   const on=I.isB(k)&&val>0&&(!/1$/.test(k)||I.sp);el.placeholder=on?fmt(val):'';el.classList.toggle('auto',on);
-  if(on&&k!=='insN')used.push([({sal0:'本人薪資',sal1:'配偶薪資',div0:'本人股利',div1:'配偶股利',ov0:'本人海外所得',ov1:'配偶海外所得',rent0:'租金收入',ins:'保險費',rentPaid:'房租',med:'醫藥費',don:'捐贈',mort:'房貸利息'})[k],val,src])}
+  if(on&&k!=='insN')used.push([({sal0:'本人薪資',sal1:'配偶薪資',div0:'本人股利',div1:'配偶股利',ov0:'本人海外所得',ov1:'配偶海外所得',ovTax:'國外已扣稅',rent0:'租金收入',ins:'保險費',rentPaid:'房租',med:'醫藥費',don:'捐贈',mort:'房貸利息'})[k],val,src])}
  $('txAuto').innerHTML=used.length?`<b>已自動帶入，不用再填：</b><ul>${used.map(([l,v,src])=>`<li>${l} ${fmt(v)} <span>← ${src}</span></li>`).join('')}</ul><div class="tag" style="margin-top:6px">綠色數字是帶入的值；在欄位裡直接輸入就會改用你填的數字。</div>`:'<b>小提醒：</b>先填好「收支」「資產與貸款」「庫存股」，這裡的薪資、股利、租金、保險、房貸利息都會自動帶入。';
  $('tx_nw0').placeholder=C?fmt(C.nw):'';$('tx_nw0').classList.toggle('auto',T.nw0===''||T.nw0==null);
  $('tx_ch').placeholder=String(I.kids+I.ak);
@@ -772,7 +845,7 @@ function renderTax(C){const X=txAll(C),{I,R,best,base}=X,T=I.T;
  $('txDt').innerHTML='<tbody>'+[line('綜合所得總額',fmt(b.grossAll)),line(`免稅額（${b.N} 人）`,'−'+fmt(b.exAll),'minus'),line(b.useItem?'列舉扣除額（比標準扣除額多）':'標準扣除額',' −'+fmt(b.general),'minus'),line('薪資所得特別扣除額','−'+fmt(b.salDAll),'minus'),b.sav?line('儲蓄投資特別扣除額','−'+fmt(b.sav),'minus'):'',b.kidD?line('幼兒學前特別扣除額','−'+fmt(b.kidD),'minus'):'',b.eduD?line('教育學費特別扣除額','−'+fmt(b.eduD),'minus'):'',b.disD?line('身心障礙特別扣除額','−'+fmt(b.disD),'minus'):'',b.careD?line('長期照顧特別扣除額','−'+fmt(b.careD),'minus'):'',b.rentD?line('房屋租金支出特別扣除額','−'+fmt(b.rentD),'minus'):'',b.basicDiff?line('基本生活費差額','−'+fmt(b.basicDiff),'minus'):'',
   b.mode==='joint'?line('綜合所得淨額',fmt(b.mainNet),'tot'):line('主申報淨額',fmt(b.mainNet))+line('分開計稅者淨額',fmt(b.sepNet)),
   line('一般所得稅額'+(b.mode==='joint'?'':'（兩部分合計）'),fmt(b.mainTax+b.sepTax)),b.divSepTax?line('股利分開計稅 28%','+'+fmt(b.divSepTax)):'',b.credit?line('股利可抵減稅額 8.5%（上限 8 萬）','−'+fmt(b.credit),'minus'):'',b.amtAdd?line('最低稅負補繳','+'+fmt(b.amtAdd)):'',line(b.total<0?'預估可退稅':'預估應繳',money(Math.round(b.total)),'tot')].join('')+'</tbody>';
- $('txAmtT').innerHTML='<tbody>'+[line('綜合所得淨額',fmt(b.mainNet+b.sepNet)),b.divMode==='sep'?line('分開計稅的股利','+'+fmt(b.divAll)):'',line('海外所得'+(b.ov>0&&b.ov<TXR.ovMin?'（未達 100 萬，不計入）':''),b.ov>=TXR.ovMin?'+'+fmt(b.ov):fmt(0)),num(T.lifeDeath)>TXR.lifeEx?line('保險死亡給付超過 3,740 萬部分','+'+fmt(num(T.lifeDeath)-TXR.lifeEx)):'',num(T.insOther)?line('其他保險給付','+'+fmt(num(T.insOther))):'',num(T.unlisted)?line('未上市股票、私募基金交易所得','+'+fmt(num(T.unlisted))):'',num(T.nonCash)?line('非現金捐贈','+'+fmt(num(T.nonCash))):'',line('基本所得額',fmt(b.basicInc),'tot'),line('基本稅額 =（基本所得額 − 750 萬）× 20%',fmt(b.basicTax)),line('一般所得稅額',fmt(b.general2)),line('差額（基本稅額 − 一般所得稅額）',fmt(b.amtDiff)),b.ftcLimit>0||num(T.ovTax)?line(`國外已繳稅額扣抵（上限 ${fmt(b.ftcLimit)}）`,'−'+fmt(b.ftc),'minus'):'',line('需補繳',fmt(b.amtAdd),'tot')].join('')+'</tbody>';
+ $('txAmtT').innerHTML='<tbody>'+[line('綜合所得淨額',fmt(b.mainNet+b.sepNet)),b.divMode==='sep'?line('分開計稅的股利','+'+fmt(b.divAll)):'',line('海外所得'+(b.ov>0&&b.ov<TXR.ovMin?'（未達 100 萬，不計入）':''),b.ov>=TXR.ovMin?'+'+fmt(b.ov):fmt(0)),num(T.lifeDeath)>TXR.lifeEx?line('保險死亡給付超過 3,740 萬部分','+'+fmt(num(T.lifeDeath)-TXR.lifeEx)):'',num(T.insOther)?line('其他保險給付','+'+fmt(num(T.insOther))):'',num(T.unlisted)?line('未上市股票、私募基金交易所得','+'+fmt(num(T.unlisted))):'',num(T.nonCash)?line('非現金捐贈','+'+fmt(num(T.nonCash))):'',line('基本所得額',fmt(b.basicInc),'tot'),line('基本稅額 =（基本所得額 − 750 萬）× 20%',fmt(b.basicTax)),line('一般所得稅額',fmt(b.general2)),line('差額（基本稅額 − 一般所得稅額）',fmt(b.amtDiff)),b.ftcLimit>0||I.ovTax?line(`國外已繳稅額扣抵（上限 ${fmt(b.ftcLimit)}）`,'−'+fmt(b.ftc),'minus'):'',line('需補繳',fmt(b.amtAdd),'tot')].join('')+'</tbody>';
  $('txNhiT').innerHTML='<thead><tr><th>對象</th><th class="n">全年股利</th><th class="n">每次約</th><th class="n">補充保費</th></tr></thead><tbody>'+X.nhi.map(x=>`<tr><td>${x.who}</td><td class="n num">${fmt(x.div)}</td><td class="n num">${x.per==null?'各檔分開':fmt(x.per)}</td><td class="n num">${fmt(x.fee)}</td></tr>`).join('')+'</tbody>';
  // tips
  const tips=[];
@@ -781,7 +854,7 @@ function renderTax(C){const X=txAll(C),{I,R,best,base}=X,T=I.T;
  if(hasDiv){const r0=R.find(r=>r.c.comb===best||r.c.sep===best),o=best.divMode==='comb'?r0.c.sep:r0.c.comb,d=o.total-best.total;if(d>=1)tips.push(['',`股利 ${fmt(best.divAll)} 元，用${best.divMode==='comb'?'合併計稅（享 8.5% 抵減）':'28% 分開計稅'}比另一種少繳 ${fmt(d)} 元。`])}
  if(best.useItem)tips.push(['',`列舉扣除額 ${fmt(best.item)} 元比標準扣除額 ${fmt(best.std)} 元多，已改用列舉。`]);
  if(best.richOut)tips.push(['',`因適用稅率達 20% 以上、股利分開計稅或基本所得額超過 750 萬元，長期照顧與房屋租金特別扣除額（共 ${fmt(best.richOut)} 元）不能扣除。`]);
- if(best.ftc>0)tips.push(['',`國外已繳稅額可扣抵最低稅負 ${fmt(best.ftc)} 元${num(T.ovTax)>best.ftc?`（已繳 ${fmt(num(T.ovTax))} 元，超過扣抵上限的部分不能用）`:''}。`]);
+ if(best.ftc>0)tips.push(['',`國外已繳稅額可扣抵最低稅負 ${fmt(best.ftc)} 元${I.ovTax>best.ftc?`（已繳 ${fmt(I.ovTax)} 元，超過扣抵上限的部分不能用）`:''}。`]);
  if(best.amtAdd>0)tips.push(['bd',`基本所得額 ${fmt(best.basicInc)} 元超過 750 萬元，最低稅負需補繳約 ${fmt(best.amtAdd)} 元。這時總稅額由基本稅額決定，改變夫妻計稅方式通常省不到稅；能降低的是基本所得額本身，例如海外所得、保險給付、非現金捐贈的時點與金額。`]);
  if(best.ov>=800000&&best.ov<TXR.ovMin)tips.push(['',`海外所得 ${fmt(best.ov)} 元，接近 100 萬元門檻；一個申報戶全年達 100 萬元會全數計入基本所得額。`]);
  const hit=X.nhi.filter(x=>x.fee>0);if(hit.length)tips.push(['',`單次股利達 2 萬元會被扣 2.11% 補充保費，${hit.map(x=>x.who.replace(/（.*）/,'')).join('、')}一年約 ${fmt(X.nhiAll)} 元。`]);
@@ -798,6 +871,120 @@ function renderTax(C){const X=txAll(C),{I,R,best,base}=X,T=I.T;
   Y&&(g0||g1)?row(`每年贈與 ${fmt(g0+g1)} 元、連續 ${Y} 年`,'共移轉 '+fmt((g0+g1)*Y)):'',Y&&(g0||g1)?row('贈與稅合計（116 年起每人每年免稅 273 萬）',fmt(gTax)):'',Y&&g0?row(`本人贈與後遺產稅約（未計資產增值）`,fmt(after.tax),'tot'):''].join('')+'</tbody>';
  $('txEstNote').textContent=`${I.sp?'夫妻每年各有贈與免稅額，':''}116 年起每人每年 273 萬元${I.sp?`（夫妻合計 546 萬元）`:''}；夫妻之間互相贈與不計入贈與總額。死亡前 2 年內贈與配偶、繼承人的財產會併回遺產課稅。配偶剩餘財產差額分配請求權以「雙方財產都是婚後取得」簡化估算。`;
  return X}
+
+/* ---------- 海外帳戶（IB、Firstrade、複委託） ---------- */
+let FX=null,FXP=null;
+const OVSBLANK={method:'avg',accts:[],manual:[],px:{}};
+const ovsS=()=>{S.ovs={...OVSBLANK,...(S.ovs||{})};return S.ovs};
+function loadFX(){if(FX)return Promise.resolve(FX);if(!FXP)FXP=fetch('data/fx.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.dates){FX=d;render()}return FX}).catch(()=>null);return FXP}
+function fxRate(ccy,iso){ccy=(ccy||'USD').toUpperCase();if(ccy==='TWD'||ccy==='NTD')return 1;if(!FX)return null;const arr=FX.r[ccy==='CNH'?'CNY':ccy];if(!arr)return null;
+ const k=+String(iso).replace(/-/g,'');let lo=0,hi=FX.dates.length-1,ans=-1;while(lo<=hi){const m=(lo+hi)>>1;if(FX.dates[m]<=k){ans=m;lo=m+1}else hi=m-1}
+ for(let i=ans;i>=0&&i>ans-15;i--)if(arr[i])return arr[i];for(let i=Math.max(ans,0);i<arr.length&&i<ans+15;i++)if(arr[i])return arr[i];return null}
+/* CSV */
+function parseCSV(t){const rows=[];let row=[],f='',q=false;t=t.replace(/^\uFEFF/,'');
+ for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+ if(f||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>String(x).trim()!==''))}
+const nnum=v=>{if(v==null)return 0;let s=String(v).trim();const neg=/^\(.*\)$/.test(s);s=s.replace(/[(),$\s]/g,'').replace(/[^\d.\-eE]/g,'');const x=parseFloat(s);return isFinite(x)?(neg?-Math.abs(x):x):0};
+function isoDate(v){if(v==null)return'';if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+v*864e5);return d.toISOString().slice(0,10)}
+ let s=String(v).trim().split(/[ ,T]/)[0];let m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);if(m)return`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+ m=s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);if(m)return`${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`;
+ m=s.match(/^(\d{8})$/);if(m)return`${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6)}`;m=s.match(/^(\d{2,3})[-/.](\d{1,2})[-/.](\d{1,2})$/);if(m)return`${+m[1]+1911}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;return''}
+function settleOf(iso,ccy){if(!iso)return'';const d=new Date(iso+'T00:00:00Z');let n=(ccy||'USD')==='USD'&&iso>='2024-05-28'?1:2;while(n>0){d.setUTCDate(d.getUTCDate()+1);if(d.getUTCDay()%6)n--}return d.toISOString().slice(0,10)}
+/* IB Activity Statement */
+function parseIB(rows){const H={},tx=[],pos={};let n=0;
+ for(const r of rows){const sec=r[0],kind=r[1];if(kind==='Header'){H[sec]=r;continue}if(kind!=='Data'||!H[sec])continue;
+  const o={};H[sec].forEach((h,i)=>{if(i>1)o[h]=r[i]});
+  if(sec==='Trades'){if(o.DataDiscriminator&&o.DataDiscriminator!=='Order'&&o.DataDiscriminator!=='Trade')continue;if(!/Stock|ETF|Fund/i.test(o['Asset Category']||'Stocks'))continue;
+   const q=nnum(o.Quantity),d=isoDate(o['Date/Time']||o.Date);if(!q||!d)continue;const ccy=o.Currency;
+   tx.push({t:q>0?'B':'S',d,sd:isoDate(o['Settle Date'])||settleOf(d,ccy),sym:o.Symbol,q:Math.abs(q),amt:Math.abs(nnum(o.Proceeds))||Math.abs(q*nnum(o['T. Price'])),fee:Math.abs(nnum(o['Comm/Fee']||o['Comm in USD'])),ccy,basis:q<0?Math.abs(nnum(o.Basis)):0});n++}
+  else if(sec==='Dividends'||sec==='Withholding Tax'||sec==='Payment In Lieu Of Dividends'||sec==='Interest'){if(!o.Currency||/^Total/i.test(o.Currency))continue;const a=nnum(o.Amount),d=isoDate(o.Date);if(!d||!a)continue;
+   const sym=((o.Description||'').match(/^([A-Z0-9.\- ]+?)\s*\(/)||[])[1]||'';
+   if(sec==='Withholding Tax')tx.push({t:'WHT',d,sym,amt:-a,ccy:o.Currency});else if(sec==='Interest'){if(a>0)tx.push({t:'INT',d,sym:'',amt:a,ccy:o.Currency})}else tx.push({t:'DIV',d,sym,amt:a,ccy:o.Currency});n++}
+  else if(sec==='Open Positions'){if(o.DataDiscriminator&&o.DataDiscriminator!=='Summary')continue;if(!/Stock|ETF|Fund/i.test(o['Asset Category']||'Stocks'))continue;pos[o.Symbol]={q:nnum(o.Quantity),price:nnum(o['Close Price']),ccy:o.Currency}}
+  else if(sec==='Corporate Actions'){const m=(o.Description||'').match(/Split\s+(\d+(?:\.\d+)?)\s+for\s+(\d+(?:\.\d+)?)/i),sym=((o.Description||'').match(/^([A-Z0-9.\-]+)\(/)||[])[1];const d=isoDate(o['Date/Time']||o['Report Date']||o.Date);
+   if(m&&sym&&d){tx.push({t:'SPLIT',d,sym,r:+m[1]/+m[2]});n++}}}
+ return{broker:'IB',tx,pos,n}}
+/* Firstrade */
+function parseFT(rows){const h=rows[0].map(x=>x.trim()),ix=k=>h.findIndex(x=>x.toLowerCase()===k.toLowerCase()),g=(r,k)=>{const i=ix(k);return i<0?'':r[i]};const tx=[];
+ for(const r of rows.slice(1)){const act=String(g(r,'Action')).toUpperCase(),desc=String(g(r,'Description')).toUpperCase(),sym=String(g(r,'Symbol')).trim(),q=nnum(g(r,'Quantity')),p=nnum(g(r,'Price')),a=nnum(g(r,'Amount')),fee=Math.abs(nnum(g(r,'Commission')))+Math.abs(nnum(g(r,'Fee')));
+  const d=isoDate(g(r,'TradeDate')),sd=isoDate(g(r,'SettledDate'))||settleOf(d,'USD');if(!d)continue;
+  if(act==='BUY'&&q)tx.push({t:'B',d,sd,sym,q:Math.abs(q),amt:Math.abs(q*p)||Math.abs(a)-fee,fee,ccy:'USD'});
+  else if(act==='SELL'&&q)tx.push({t:'S',d,sd,sym,q:Math.abs(q),amt:Math.abs(q*p)||Math.abs(a)+fee,fee,ccy:'USD'});
+  else if(act==='DIVIDEND'||(act==='OTHER'&&/DIV/.test(desc)&&!/REINV/.test(desc))){if(a>0)tx.push({t:'DIV',d,sym,amt:a,ccy:'USD'});else if(a<0)tx.push({t:'WHT',d,sym,amt:-a,ccy:'USD'})}
+  else if(act==='INTEREST'){if(a>0)tx.push({t:'INT',d,sym:'',amt:a,ccy:'USD'})}
+  else if(/NON-?RES|NRA|WITHH|FOREIGN TAX/.test(desc)&&a){tx.push({t:'WHT',d,sym,amt:-a,ccy:'USD'})}
+  else if(/SPLIT/.test(desc)&&q>0&&sym)tx.push({t:'ADD',d,sym,q});
+  else if(/REINV/.test(desc)&&q>0&&sym&&a)tx.push({t:'B',d,sd,sym,q,amt:Math.abs(a),fee:0,ccy:'USD'})}
+ return{broker:'Firstrade',tx,pos:{},n:tx.length}}
+/* 通用格式（國內複委託等） */
+const GEN={d:/成交日|交易日|trade ?date|^日期$|^date$/i,sd:/交割日|settle/i,sym:/代號|代碼|symbol|ticker|商品代/i,side:/買賣|交易類別|交易別|類別|action|side|type/i,q:/股數|數量|quantity|qty|shares/i,p:/成交價|價格|單價|price/i,amt:/成交金額|價金|^金額$|amount|gross/i,fee:/手續費|費用|commission|fee/i,ccy:/幣別|currency|ccy/i,tax:/扣繳|預扣|稅額|withholding|tax/i};
+function parseGeneric(rows){let hi=rows.findIndex(r=>r.filter(x=>Object.values(GEN).some(re=>re.test(String(x).trim()))).length>=3);if(hi<0)return{err:'找不到欄位名稱列'};
+ const h=rows[hi].map(x=>String(x).trim()),col={};for(const k in GEN){const i=h.findIndex(x=>GEN[k].test(x)&&!Object.values(col).includes(h.indexOf(x)));if(i>=0)col[k]=i}
+ if(col.d==null||col.sym==null||col.side==null)return{err:`需要「日期」「代號」「買賣別」欄位，偵測到的欄位：${h.filter(Boolean).join('、')}`};
+ const tx=[],v=(r,k)=>col[k]==null?'':r[col[k]];
+ for(const r of rows.slice(hi+1)){const d=isoDate(v(r,'d'));if(!d)continue;const s=String(v(r,'side')),sym=String(v(r,'sym')).trim(),q=Math.abs(nnum(v(r,'q'))),p=nnum(v(r,'p')),a=Math.abs(nnum(v(r,'amt')))||q*p,fee=Math.abs(nnum(v(r,'fee'))),ccy=(String(v(r,'ccy')).match(/[A-Z]{3}/)||['USD'])[0].replace('NTD','TWD'),sd=isoDate(v(r,'sd'))||settleOf(d,ccy);
+  if(/配息|股利|息|dividend|div/i.test(s)&&!/利息|interest/i.test(s))tx.push({t:'DIV',d,sym,amt:a,ccy}),col.tax!=null&&nnum(v(r,'tax'))&&tx.push({t:'WHT',d,sym,amt:Math.abs(nnum(v(r,'tax'))),ccy});
+  else if(/利息|interest/i.test(s))tx.push({t:'INT',d,sym,amt:a,ccy});else if(/稅|tax/i.test(s))tx.push({t:'WHT',d,sym,amt:a,ccy});
+  else if(/買|buy|^b$/i.test(s)&&q)tx.push({t:'B',d,sd,sym,q,amt:a,fee,ccy});else if(/賣|sell|^s$/i.test(s)&&q)tx.push({t:'S',d,sd,sym,q,amt:a,fee,ccy})}
+ return{broker:'複委託／其他',tx,pos:{},n:tx.length}}
+async function readFile(f){if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('Excel 解析元件載入失敗，請改存成 CSV'));document.head.appendChild(s)});
+  const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}).map(r=>r.map(x=>typeof x==='number'&&x>20000&&x<80000?x:x))}
+ let t=await f.text();if(/�/.test(t)){try{t=new TextDecoder('big5').decode(await f.arrayBuffer())}catch(e){}}return parseCSV(t)}
+function parseRows(rows){if(rows.some(r=>r[1]==='Header'&&r[0]==='Trades')||rows.some(r=>r[0]==='Statement'&&r[1]==='Header'))return parseIB(rows);
+ if(rows[0]&&rows[0].some(x=>/^RecordType$/i.test(String(x).trim()))&&rows[0].some(x=>/^TradeDate$/i.test(String(x).trim())))return parseFT(rows);return parseGeneric(rows)}
+const txKey=x=>[x.t,x.d,x.sym,x.q||0,Math.round((x.amt||0)*100),x.r||''].join('|');
+/* 成本計算與年度彙總 */
+function ovsCompute(){const O=ovsS(),Y=new Date().getFullYear(),sales=[],inc=[],posAll=[],flags={noHist:0,noFx:0};
+ O.accts.forEach(a=>{const pools={},tx=a.tx.slice().sort((x,y)=>(x.sd||x.d)<(y.sd||y.d)?-1:(x.sd||x.d)>(y.sd||y.d)?1:(x.t==='B'?-1:1));
+  const P=s=>pools[s]||(pools[s]={q:0,cc:0,ct:0,lots:[],ccy:'USD'});
+  for(const x of tx){const fx=fxRate(x.ccy,x.sd||x.d);
+   if(x.t==='B'){const p=P(x.sym),cc=x.amt+(x.fee||0),ct=fx?cc*fx:0;if(!fx)flags.noFx++;p.ccy=x.ccy;p.q+=x.q;p.cc+=cc;p.ct+=ct;p.lots.push({q:x.q,cc,ct})}
+   else if(x.t==='S'){const p=P(x.sym),net=x.amt-(x.fee||0),pt=fx?net*fx:0;if(!fx)flags.noFx++;let left=x.q,cc=0,ct=0;
+    if(O.method==='fifo'){while(left>1e-9&&p.lots.length){const l=p.lots[0],u=Math.min(left,l.q),f=u/l.q;cc+=l.cc*f;ct+=l.ct*f;l.cc-=l.cc*f;l.ct-=l.ct*f;l.q-=u;left-=u;if(l.q<=1e-9)p.lots.shift()}p.q=Math.max(0,p.q-(x.q-left));p.cc=p.lots.reduce((s,l)=>s+l.cc,0);p.ct=p.lots.reduce((s,l)=>s+l.ct,0)}
+    else{const u=Math.min(left,p.q);if(u>0){const f=u/p.q;cc=p.cc*f;ct=p.ct*f;p.cc-=cc;p.ct-=ct;p.q-=u;left-=u;p.lots=[{q:p.q,cc:p.cc,ct:p.ct}]}}
+    let flag='';if(left>1e-9){flag=x.basis?'noHist':'noCost';flags.noHist++;if(x.basis){const b=x.basis*left/x.q;cc+=b;ct+=fx?b*fx:0}else{const part=pt*left/x.q;ct+=part*0.8;cc+=net*left/x.q*0.8}}
+    sales.push({acct:a.name,owner:a.owner,sym:x.sym,d:x.d,sd:x.sd,y:+(x.sd||x.d).slice(0,4),q:x.q,pt,ct,gain:pt-ct,flag})}
+   else if(x.t==='SPLIT'){const p=P(x.sym);p.q*=x.r;p.lots.forEach(l=>l.q*=x.r)}
+   else if(x.t==='ADD'){const p=P(x.sym);p.q+=x.q;if(p.lots.length)p.lots[p.lots.length-1].q+=x.q;else p.lots.push({q:x.q,cc:0,ct:0})}
+   else if(x.t==='DIV'||x.t==='WHT'||x.t==='INT'){if(!fx)flags.noFx++;inc.push({acct:a.name,owner:a.owner,t:x.t,sym:x.sym,d:x.d,y:+x.d.slice(0,4),twd:fx?x.amt*fx:0})}}
+  for(const s in pools){const p=pools[s];if(p.q>1e-6){const st=(a.pos||{})[s]||{},price=O.px[s]!=null&&O.px[s]!==''?num(O.px[s]):(st.price||0),fxn=fxRate(p.ccy,new Date(Date.now()+8*3600e3).toISOString().slice(0,10));
+   posAll.push({acct:a.name,owner:a.owner,sym:s,q:p.q,ccy:p.ccy,avg:p.cc/p.q,ct:p.ct,price,mv:price&&fxn?p.q*price*fxn:null})}}});
+ const yr=y=>{const by=[0,1].map(o=>{const g=sales.filter(s=>s.y===y&&s.owner===o).reduce((a,s)=>a+s.gain,0),dv=inc.filter(i=>i.y===y&&i.owner===o&&i.t==='DIV').reduce((a,i)=>a+i.twd,0),it=inc.filter(i=>i.y===y&&i.owner===o&&i.t==='INT').reduce((a,i)=>a+i.twd,0),wh=inc.filter(i=>i.y===y&&i.owner===o&&i.t==='WHT').reduce((a,i)=>a+i.twd,0);
+   const m=O.manual.filter(x=>+x.year===y&&+x.owner===o);return{g:g+m.reduce((a,x)=>a+num(x.gain),0),dv:dv+m.reduce((a,x)=>a+num(x.div),0),it:it+m.reduce((a,x)=>a+num(x.int),0),wh:wh+m.reduce((a,x)=>a+num(x.tax),0)}});
+  const G=by[0].g+by[1].g,net=Math.max(0,G),alloc=[0,1].map(o=>G<=0?0:by[o].g>0?net*by[o].g/Math.max(1e-9,(by[0].g>0?by[0].g:0)+(by[1].g>0?by[1].g:0)):0);
+  return{by,G,net,ov:[0,1].map(o=>alloc[o]+by[o].dv+by[o].it),wh:by[0].wh+by[1].wh}};
+ return{Y,sales,inc,pos:posAll,flags,yr,cur:yr(Y),years:[...new Set([...sales.map(s=>s.y),...inc.map(i=>i.y),...O.manual.map(m=>+m.year)])].sort()}}
+function ovsHarvest(C){const O=ovsS();if(!O.accts.length&&!O.manual.length)return null;const R=ovsCompute(),X0=txAll(C),base=X0.best.total,out=[];
+ const gainLeft=R.cur.net;R.pos.forEach(p=>{if(p.mv==null)return;const u=p.mv-p.ct;if(u>=-1)return;const use=Math.min(-u,gainLeft);if(use<1)return;
+  const I0=txInputs(C),k='ovAdj'+(I0.sp&&I0.P[1].ov>I0.P[0].ov?1:0),sv=S.tax[k];S.tax[k]=-(use);const t=txAll(C).best.total;S.tax[k]=sv;if(base-t>=1)out.push({...p,unreal:u,use,save:base-t})});
+ out.sort((a,b)=>b.save-a.save);
+ // 還能再實現多少獲利而不繳最低稅負
+ let room=null;if(X0.has&&X0.best.amtAdd<1){let lo=0,hi=5e7;const test=v=>{const sv=S.tax.ovAdj0;S.tax.ovAdj0=v;const a=txAll(C).best.amtAdd;S.tax.ovAdj0=sv;return a};if(test(hi)<1)room=Infinity;else{for(let i=0;i<30;i++){const m=(lo+hi)/2;if(test(m)<1)lo=m;else hi=m}room=lo}}
+ return{R,list:out,room,base}}
+let DATAV=0,OVSC=null,OVSCV=-1;
+function ovsCached(){if(OVSCV!==DATAV||!OVSC){OVSC=ovsCompute();OVSCV=DATAV}return OVSC}
+function renderOvs(C){const O=ovsS(),has=O.accts.length||O.manual.length;if(has&&!FX)loadFX();
+ $('ovAccts').innerHTML=O.accts.map((a,i)=>`<span class="chip">${esc(a.broker)}・${a.owner?'配偶':'本人'}・${a.tx.length} 筆<button class="x" data-ovdel="${i}" aria-label="刪除這個帳戶">✕</button></span>`).join('')+O.manual.map((m,i)=>`<span class="chip">手動 ${m.year}・${+m.owner?'配偶':'本人'}<button class="x" data-ovmdel="${i}" aria-label="刪除">✕</button></span>`).join('');
+ $('ovMethod').value=O.method;
+ if(!has){$('ovBody').style.display='none';return}$('ovBody').style.display='';
+ if(!FX){$('ovSum').innerHTML='<p class="tag">匯率資料載入中…</p>';return}
+ const R=ovsCached(),c=R.cur,I=txInputs(C),hh=I.P[0].ov+(I.sp?I.P[1].ov:0),pct=Math.min(100,hh/1e6*100);let X=null,H=null;try{X=txAll(C);H=ovsHarvest(C)}catch(e){console.error(e)}
+ $('ovSum').innerHTML=`<div class="ovk"><div><span>${R.Y} 年海外所得（全戶）</span><b class="num">${fmt(hh)}</b><div class="ovbar"><i style="width:${pct}%;background:${hh>=1e6?'var(--bad)':'var(--s1)'}"></i><u style="left:100%"></u></div><small>${hh>=1e6?'已達 100 萬元，全數計入最低稅負':'距 100 萬元門檻還差 '+fmt(1e6-hh)+' 元'}</small></div>
+  <div><span>已實現損益（財產交易）</span><b class="num ${cs(c.G)}">${sg(c.G)}</b><small>${c.G<0?'虧損只能抵同年度獲利，不能延到明年':'計入：'+fmt(c.net)}</small></div>
+  <div><span>股利與利息</span><b class="num">${fmt(c.by[0].dv+c.by[1].dv+c.by[0].it+c.by[1].it)}</b><small>國外已扣稅 ${fmt(c.wh)}</small></div>
+  <div><span>最低稅負</span><b class="num ${X&&X.best.amtAdd>0?'bd':''}">${X&&X.has?(X.best.amtAdd>0?'補 '+fmt(X.best.amtAdd):'不必繳'):'—'}</b><small>${H&&H.room!=null?(H.room===Infinity?'再多獲利也不會觸發':'今年還能再實現約 '+fmt(H.room)+' 元獲利不用繳'):''}</small></div></div>`;
+ const HM={};(H?H.list:[]).forEach(h=>HM[h.acct+'|'+h.sym]=h);
+ if(!$('ovPos').contains(document.activeElement))$('ovPos').innerHTML=R.pos.length?'<thead><tr><th>標的</th><th class="n">股數</th><th class="n">平均成本</th><th class="n">現價</th><th class="n">市值（台幣）</th><th class="n">未實現損益</th><th>年底前賣出</th></tr></thead><tbody>'+R.pos.map(p=>{const u=p.mv!=null?p.mv-p.ct:null,h=HM[p.acct+'|'+p.sym];
+  return`<tr><td><b>${esc(p.sym)}</b><br><small class="tag">${esc(p.acct)}・${p.owner?'配偶':'本人'}</small></td><td class="n num">${fmt(p.q)}</td><td class="n num">${p.avg.toFixed(2)} ${p.ccy}</td><td class="n"><input class="num ovpx" data-ovpx="${esc(p.sym)}" inputmode="decimal" value="${p.price||''}" placeholder="輸入" aria-label="${esc(p.sym)} 現價" style="width:6.5em;min-height:36px;text-align:right"></td><td class="n num">${p.mv!=null?fmt(p.mv):'—'}</td><td class="n num ${cs(u)}">${u!=null?sg(u):'—'}</td><td>${h?`<b class="ok num">可省 ${fmt(h.save)}</b>`:(u!=null&&u<0?'<small class="tag">目前賣出省不到稅</small>':'')}</td></tr>`}).join('')+'</tbody>':'';
+ const ys=R.sales.filter(s=>s.y===R.Y);
+ $('ovSales').innerHTML=ys.length?'<thead><tr><th>交割日</th><th>標的</th><th class="n">股數</th><th class="n">賣出淨額</th><th class="n">成本</th><th class="n">損益</th></tr></thead><tbody>'+ys.map(s=>`<tr><td>${s.sd}</td><td>${esc(s.sym)}${s.flag?`<br><small class="tag">${s.flag==='noHist'?'缺買進紀錄，成本用券商資料、匯率用賣出日':'缺成本，暫依售價 20% 計所得'}</small>`:''}</td><td class="n num">${fmt(s.q)}</td><td class="n num">${fmt(s.pt)}</td><td class="n num">${fmt(s.ct)}</td><td class="n num ${cs(s.gain)}">${sg(s.gain)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="tag">今年沒有賣出紀錄。</td></tr></tbody>';
+ $('ovNote').textContent=(R.flags.noHist?`有 ${R.flags.noHist} 筆賣出找不到買進紀錄，請再匯入更早年度的對帳單。`:'')+(R.flags.noFx?`有 ${R.flags.noFx} 筆交易的幣別沒有匯率資料。`:'')}
+function ovsImport(files){const owner=+$('ovOwner').value,O=ovsS();let msg=[];
+ return Promise.all([...files].map(async f=>{try{const rows=await readFile(f),r=parseRows(rows);if(r.err){msg.push(`${f.name}：${r.err}`);return}
+  let a=O.accts.find(x=>x.broker===r.broker&&x.owner===owner);if(!a){a={broker:r.broker,owner,name:r.broker,tx:[],pos:{},files:[]};O.accts.push(a)}
+  const seen=new Set(a.tx.map(txKey));let add=0;r.tx.forEach(x=>{const k=txKey(x);if(!seen.has(k)){seen.add(k);a.tx.push(x);add++}});Object.assign(a.pos,r.pos);a.files.push(f.name);
+  msg.push(`${f.name}：辨識為 ${r.broker}，新增 ${add} 筆${r.tx.length-add?`（${r.tx.length-add} 筆重複已略過）`:''}`)}catch(e){msg.push(`${f.name}：${e.message||'讀取失敗'}`)}})).then(()=>{$('ovMsg').textContent=msg.join('；');DATAV++;loadFX();sync()})}
 
 /* ---------- 房地合一稅 2.0（個人、境內居住者） ---------- */
 function reCalc(r){const P=num(r.price),Cst=num(r.cost),L=num(r.land);let F=num(r.fee),est=false;
@@ -844,6 +1031,11 @@ function buildAdvice(C,d){const A=[],add=(lvl,area,title,text,amt,kind)=>A.push(
   if(b.ov>=800000&&b.ov<TXR.ovMin)add('info','所得稅','海外所得接近 100 萬元',`全戶海外所得 ${fmt(b.ov)} 元；全年達 100 萬元會全數計入基本所得額。`);
   lpPotential(C).forEach(p=>add('ok','勞退自提',`${p.who}勞退自提到每年 ${fmt(p.cap)} 元`,`如果適用勞退新制，自提的退休金不計入當年薪資所得（每年上限 10.8 萬元），${p.cur?`從目前 ${fmt(p.cur)} 元提高後`:'開始自提後'}所得稅約少 ${fmt(p.save)} 元；錢會存進個人退休金專戶，60 歲後才能領。向雇主申請即可。`,p.save,'save'));
   const nh=X.nhiAll;if(nh>0)add('info','股利','股利被扣補充保費',`單次領取的股利達 2 萬元會被扣 2.11% 補充保費，一年約 ${fmt(nh)} 元；每次領取低於 2 萬元就不會被扣。`,nh)}
+ try{const OH=ovsHarvest(C);if(OH){const R=OH.R,I2=txInputs(C),hh=I2.P[0].ov+(I2.sp?I2.P[1].ov:0);
+  if(R.flags.noHist)add('wn','海外投資','有賣出找不到買進紀錄',`${R.flags.noHist} 筆海外賣出缺買進紀錄；沒有成本證明時國稅局會以售價 20% 認定所得，請匯入更早年度的對帳單。`,0,'risk');
+  if(hh>=7e5&&hh<1e6)add('info','海外投資','海外所得接近 100 萬元',`全戶今年海外所得約 ${fmt(hh)} 元，再多 ${fmt(1e6-hh)} 元就會全數計入最低稅負的基本所得額。`);
+  OH.list.slice(0,3).forEach(h=>add('ok','海外投資',`年底前賣出 ${h.sym}（帳面虧損 ${fmt(-h.unreal)} 元）`,`虧損可以抵今年已實現的海外獲利，最低稅負約少 ${fmt(h.save)} 元。美股要在 12/30 前成交（T+1 交割在今年）才算今年；賣出後要不要買回請自行評估。`,h.save,'save'));
+  if(OH.room!=null&&OH.room!==Infinity&&OH.room>=1e4&&R.cur.net>0)add('info','海外投資','今年還能再實現的海外獲利',`再實現約 ${fmt(OH.room)} 元海外獲利，仍不會繳最低稅負。`)}}catch(e){console.error(e)}
  const H=holdDivs(C);if(H){const dom=H.filter(h=>!h.foreign).reduce((a,h)=>a+h.annual,0);if(dom>0){let cost=0;try{cost=divTaxCost(C,dom)}catch(e){}
   if(cost>dom*0.1)add('info','股利','配息的稅負',`持股一年約配 ${fmt(dom)} 元國內股利，讓所得稅多約 ${fmt(cost)} 元；股價上漲的價差目前免所得稅，可一併檢視高配息與低配息持股的比重。`,cost)}}
  (S.reTx||[]).forEach(r=>{const x=reCalc(r);if(!x)return;
@@ -860,6 +1052,7 @@ function buildCalendar(C){const L=[],add=(sort,when,what)=>L.push({sort,when,wha
  if(lpPotential(C).length)add('2026-12-31','隨時','勞退自提向雇主申請，提繳率每年最多調整 2 次；當月申請、次月起扣。');
  (S.reTx||[]).forEach(r=>{if(!r.sell)return;const sd=new Date(r.sell+'T00:00:00');if(sd<new Date(Date.now()-60*864e5))return;const dl=new Date(sd);dl.setDate(dl.getDate()+30);
   add(r.sell,`${ymd(sd)} 起`,`${r.name||'房地'}：簽約後 30 天內申報土地增值稅；移轉登記次日起 30 天內（約 ${ymd(dl)} 前）申報房地合一稅。`)});
+ try{const OR=(S.ovs&&S.ovs.accts&&S.ovs.accts.length&&FX)?ovsCached():null;if(OR&&OR.pos.length){const y=new Date().getFullYear();add(`${y}-12-30`,`${y}/12/30`,'美股、美國 ETF 最晚這天成交，交割日才會落在今年；要用虧損抵今年海外獲利，得在這之前賣出（港股 T+2，最晚 12/29）。')}}catch(e){}
  const ex=TXR.est.gift27;if(num(S.tax.gift0)>ex||num(S.tax.gift1)>ex)add('2027-01-02','每次贈與後','贈與超過當年免稅額時，要在贈與後 30 天內申報贈與稅。');
  return L.sort((a,b)=>a.sort<b.sort?-1:1)}
 const advHtml=(A,limit)=>A.slice(0,limit||99).map(a=>`<li class="${a.lvl==='info'?'':a.lvl}"><div class="ah"><b>${esc(a.title)}</b>${a.amt&&a.kind!=='info'?`<span class="num">${a.kind==='save'?'省 ':''}${fmt(a.amt)} 元</span>`:''}</div><div class="tag">${esc(a.area)}・${a.text}</div></li>`).join('');
@@ -869,25 +1062,28 @@ function renderReport(){const C=compute(),d=num($('sDrop').value)/100,A=buildAdv
  const today=new Date(),tbl=(rows,head,L=[])=>{const n=i=>i&&!L.includes(i)?' class="n"':'';return`<table>${head?`<thead><tr>${head.map((h,i)=>`<th${n(i)}>${h}</th>`).join('')}</tr></thead>`:''}<tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${n(i)}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`};
  const H=holdDivs(C)||[],HM={};H.forEach(h=>{if(h.c)HM[h.c]=h});
  const hold=C.rows.filter(r=>r.sh>0||r.mv>0).map(r=>{const q=r.q,cost=r.sh*r.avg,isE=/^00/.test(q.c||''),pnl=cost?r.mv*(1-0.001425-(isE?0.001:0.003))-cost:0,h=HM[q.c];return[esc((q.name||r.res.label||r.sym)+' '+(q.c||'')),fmt(r.sh),fmt(r.mv),cost?(pnl>=0?'+':'−')+fmt(Math.abs(pnl)):'—',h&&h.annual?fmt(h.annual):'—']});
- const sec=(t,h,cl)=>`<section${cl?` class="${cl}"`:''}><h2>${t}</h2>${h}</section>`;
- let html=`<div class="rp-head"><div><div class="rp-k">個人財務規劃報告</div><h1>${S.demo?'範例家庭':'我的'}財務體檢</h1></div><div class="rp-d">${today.getFullYear()}/${today.getMonth()+1}/${today.getDate()} 產生</div></div>
+ let SN=0;const sec=(t,h,cl)=>`<section${cl?` class="${cl}"`:''}><h2>${"一二三四五六七八九十"[SN++]||SN}、${t}</h2>${h}</section>`;
+ const ADV=advGet(),who=PROF.on?(profName()||'客戶'):(S.demo?'範例家庭':'我的');
+ let html=`<div class="rp-head"><div><div class="rp-k">個人財務規劃報告</div><h1>${esc(who)}${PROF.on?' 財務規劃':'財務體檢'}</h1></div><div class="rp-d">${today.getFullYear()}/${today.getMonth()+1}/${today.getDate()} 產生${PROF.on&&ADV.name?`<br>顧問：${esc(ADV.name)}${ADV.title?' '+esc(ADV.title):''}${ADV.org?'｜'+esc(ADV.org):''}`:''}</div></div>
  <div class="rp-kpi">${[['淨資產',fmt(C.nw)],['每月結餘',fmt(C.flow)],['持股市值',fmt(C.inv)],X&&X.has?['預估所得稅',fmt(Math.round(X.best.total))]:null].filter(Boolean).map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
  <p class="rp-sum">${advSummary(A)}</p>`;
- html+=sec('一、規劃建議',A.length?`<ol class="rp-adv">${A.map(a=>`<li><b>${esc(a.title)}</b>${a.amt&&a.kind!=='info'?`　<span>${a.kind==='save'?'可省約 ':'金額約 '}${fmt(a.amt)} 元</span>`:''}<br>${a.text}</li>`).join('')}</ol>`:'<p>目前沒有需要調整的項目。</p>','rp-long');
- html+=sec('二、財務現況',tbl([['現金與存款',fmt(C.cash)],['股票與 ETF',fmt(C.inv)],['其他資產',fmt(C.otherA)],['貸款餘額',fmt(C.loanBal)],['質押與融資借款',fmt(C.plLoan)],['<b>淨資產</b>','<b>'+fmt(C.nw)+'</b>']],['項目','金額（元）'])+tbl([['每月收入（含年終平均）',fmt(C.incM)],['每月固定支出','−'+fmt(C.expM)],['貸款月付','−'+fmt(C.loanPay)],['質押利息','−'+fmt(C.plInt)],['<b>每月結餘</b>','<b>'+fmt(C.flow)+'</b>']],['每月現金流','金額（元）']));
- if(C.loans.length||C.pl.some(p=>p.L))html+=sec('三、負債與質押',(C.loans.length?tbl(C.loans.map(l=>[esc(l.name||l.type),fmt(num(l.bal)),num(l.rate)+'%',fmt(l.pay)]),['貸款','餘額','利率','月付']):'')+(C.pl.some(p=>p.L)?tbl(C.pl.filter(p=>p.L).map(p=>[esc(p.name||'帳戶'),fmt(p.L),fmt(p.C),isFinite(p.ratio)?Math.round(p.ratio)+'%':'—',isFinite(p.drop)?(p.drop<=0?'已低於':p.drop.toFixed(0)+'%'):'—']),['質押帳戶','借款','擔保品市值','維持率','再跌多少追繳']):''));
- if(hold.length)html+=sec('四、投資持股',tbl(hold,['持股','股數','市值','損益（扣賣出成本）','預估年股利'])+`<p class="rp-n">${$('divLine').textContent}</p>`);
- if(X&&X.has){const b=X.best;html+=sec('五、所得稅（115 年度，116 年 5 月申報）',`<p>最省的方式是<b>「${txLabel(b)}」</b>，預估${b.total<0?'可退':'應繳'} <b>${fmt(Math.abs(Math.round(b.total)))}</b> 元，適用最高稅率 ${Math.round(b.rate*100)}%。</p>`+tbl(X.R.map(r=>[r.label,fmt(Math.round(r.c.comb.total)),b.divAll>0?fmt(Math.round(r.c.sep.total)):'—']),['夫妻計稅方式','股利合併','股利分開 28%'])+tbl([['綜合所得總額',fmt(b.grossAll)],['免稅額',fmt(b.exAll)],[b.useItem?'列舉扣除額':'標準扣除額',fmt(b.general)],['特別扣除額合計',fmt(b.salDAll+b.sav+b.disD+b.eduD+b.kidD+b.careD+b.rentD)],['基本所得額（最低稅負）',fmt(b.basicInc)],['最低稅負補繳',fmt(b.amtAdd)],['股利補充保費（一年）',fmt(X.nhiAll)]],['項目','金額（元）']))}
- const RE=(S.reTx||[]).map(r=>({r,x:reCalc(r)})).filter(o=>o.x);if(RE.length)html+=sec('六、房地交易',tbl(RE.map(({r,x})=>[esc(r.name||'房地'),x.held,fmt(x.tax)+'（'+Math.round(x.rate*100)+'%）',x.lvt!=null?fmt(x.lvt):'—',x.next?`${ymd(x.next.date)} 後出售少繳 ${fmt(x.next.save)}`:'—']),['物件','持有期間','房地合一稅','土地增值稅','出售時點'],[1,4]));
- try{const P=estatePlan(C);if(P.now27.nw0>0)html+=sec('七、資產傳承',tbl([['本人財產淨額',fmt(P.now27.nw0)],P.I.sp?['配偶剩餘財產差額分配請求權（估）','−'+fmt(P.now27.claim)]:null,['扣除額','−'+fmt(P.now27.ded)],['免稅額（116 年起）','−'+fmt(P.now27.ex)],['<b>預估遺產稅</b>','<b>'+fmt(P.now27.tax)+'</b>'],P.after?[`每年贈與 ${fmt(P.g0)} 元、連續 ${P.Y} 年後`,fmt(P.after.tax)]:null].filter(Boolean),['項目','金額（元）']))}catch(e){}
- if(CAL.length)html+=sec('八、申報與繳稅行事曆',tbl(CAL.map(c=>[c.when,c.what]),['時間','事項'],[1]));
+ html+=sec('規劃建議',A.length?`<ol class="rp-adv">${A.map(a=>`<li><b>${esc(a.title)}</b>${a.amt&&a.kind!=='info'?`　<span>${a.kind==='save'?'可省約 ':'金額約 '}${fmt(a.amt)} 元</span>`:''}<br>${a.text}</li>`).join('')}</ol>`:'<p>目前沒有需要調整的項目。</p>','rp-long');
+ html+=sec('財務現況',tbl([['現金與存款',fmt(C.cash)],['股票與 ETF',fmt(C.inv)],['其他資產',fmt(C.otherA)],['貸款餘額',fmt(C.loanBal)],['質押與融資借款',fmt(C.plLoan)],['<b>淨資產</b>','<b>'+fmt(C.nw)+'</b>']],['項目','金額（元）'])+tbl([['每月收入（含年終平均）',fmt(C.incM)],['每月固定支出','−'+fmt(C.expM)],['貸款月付','−'+fmt(C.loanPay)],['質押利息','−'+fmt(C.plInt)],['<b>每月結餘</b>','<b>'+fmt(C.flow)+'</b>']],['每月現金流','金額（元）']));
+ if(C.loans.length||C.pl.some(p=>p.L))html+=sec('負債與質押',(C.loans.length?tbl(C.loans.map(l=>[esc(l.name||l.type),fmt(num(l.bal)),num(l.rate)+'%',fmt(l.pay)]),['貸款','餘額','利率','月付']):'')+(C.pl.some(p=>p.L)?tbl(C.pl.filter(p=>p.L).map(p=>[esc(p.name||'帳戶'),fmt(p.L),fmt(p.C),isFinite(p.ratio)?Math.round(p.ratio)+'%':'—',isFinite(p.drop)?(p.drop<=0?'已低於':p.drop.toFixed(0)+'%'):'—']),['質押帳戶','借款','擔保品市值','維持率','再跌多少追繳']):''));
+ if(hold.length)html+=sec('投資持股',tbl(hold,['持股','股數','市值','損益（扣賣出成本）','預估年股利'])+`<p class="rp-n">${$('divLine').textContent}</p>`);
+ try{const O=ovsS();if((O.accts.length||O.manual.length)&&FX){const R=ovsCached(),c=R.cur,I3=txInputs(C),hh=I3.P[0].ov+(I3.sp?I3.P[1].ov:0);html+=sec(`海外投資（${R.Y} 年）`,tbl([['全戶海外所得',fmt(hh)+(hh>=1e6?'（已達 100 萬元門檻）':'（距 100 萬元還差 '+fmt(1e6-hh)+'）')],['已實現財產交易損益',(c.G<0?'−':'')+fmt(Math.abs(c.G))],['股利與利息',fmt(c.by[0].dv+c.by[1].dv+c.by[0].it+c.by[1].it)],['國外已扣稅',fmt(c.wh)]],['項目','金額（元）'])+(R.pos.length?tbl(R.pos.slice(0,20).map(p=>[esc(p.sym)+'（'+(p.owner?'配偶':'本人')+'）',fmt(p.q),p.mv!=null?fmt(p.mv):'—',p.mv!=null?((p.mv-p.ct)<0?'−':'+')+fmt(Math.abs(p.mv-p.ct)):'—']),['海外持股','股數','市值（台幣）','未實現損益']):''))}}catch(e){}
+ if(X&&X.has){const b=X.best;html+=sec('所得稅（115 年度，116 年 5 月申報）',`<p>最省的方式是<b>「${txLabel(b)}」</b>，預估${b.total<0?'可退':'應繳'} <b>${fmt(Math.abs(Math.round(b.total)))}</b> 元，適用最高稅率 ${Math.round(b.rate*100)}%。</p>`+tbl(X.R.map(r=>[r.label,fmt(Math.round(r.c.comb.total)),b.divAll>0?fmt(Math.round(r.c.sep.total)):'—']),['夫妻計稅方式','股利合併','股利分開 28%'])+tbl([['綜合所得總額',fmt(b.grossAll)],['免稅額',fmt(b.exAll)],[b.useItem?'列舉扣除額':'標準扣除額',fmt(b.general)],['特別扣除額合計',fmt(b.salDAll+b.sav+b.disD+b.eduD+b.kidD+b.careD+b.rentD)],['基本所得額（最低稅負）',fmt(b.basicInc)],['最低稅負補繳',fmt(b.amtAdd)],['股利補充保費（一年）',fmt(X.nhiAll)]],['項目','金額（元）']))}
+ const RE=(S.reTx||[]).map(r=>({r,x:reCalc(r)})).filter(o=>o.x);if(RE.length)html+=sec('房地交易',tbl(RE.map(({r,x})=>[esc(r.name||'房地'),x.held,fmt(x.tax)+'（'+Math.round(x.rate*100)+'%）',x.lvt!=null?fmt(x.lvt):'—',x.next?`${ymd(x.next.date)} 後出售少繳 ${fmt(x.next.save)}`:'—']),['物件','持有期間','房地合一稅','土地增值稅','出售時點'],[1,4]));
+ try{const P=estatePlan(C);if(P.now27.nw0>0)html+=sec('資產傳承',tbl([['本人財產淨額',fmt(P.now27.nw0)],P.I.sp?['配偶剩餘財產差額分配請求權（估）','−'+fmt(P.now27.claim)]:null,['扣除額','−'+fmt(P.now27.ded)],['免稅額（116 年起）','−'+fmt(P.now27.ex)],['<b>預估遺產稅</b>','<b>'+fmt(P.now27.tax)+'</b>'],P.after?[`每年贈與 ${fmt(P.g0)} 元、連續 ${P.Y} 年後`,fmt(P.after.tax)]:null].filter(Boolean),['項目','金額（元）']))}catch(e){}
+ if(CAL.length)html+=sec('申報與繳稅行事曆',tbl(CAL.map(c=>[c.when,c.what]),['時間','事項'],[1]));
  html+=`<section class="rp-foot"><h2>假設與聲明</h2><p>本報告依使用者輸入的資料與 115 年度稅法規定（免稅額 10.1 萬元、標準扣除額 13.6 萬元、薪資特別扣除額 22.7 萬元、基本生活費 22 萬元、課稅級距 61／138／277／519 萬元、最低稅負扣除額 750 萬元等）估算。股價為最近收盤價，股利為近一年配息；國內 ETF 配息全數視為股利所得、海外 ETF 配息視為海外所得。遺產稅以「財產皆為婚後取得」估算配偶剩餘財產差額分配請求權。本報告只做計算與呈現，不構成投資、稅務或法律建議；實際申報以國稅局與地方稅務局核定為準，重大決定請洽會計師或律師。</p></section>`;
+ if(PROF.on&&ADV.name)html+=`<section class="rp-foot"><h2>聯絡顧問</h2><p>${esc(ADV.name)}${ADV.title?'　'+esc(ADV.title):''}${ADV.org?'　'+esc(ADV.org):''}<br>${ADV.phone?'電話 '+esc(ADV.phone)+'　':''}${ADV.mail?'Email '+esc(ADV.mail):''}</p><p>本報告由顧問使用試算工具依客戶提供的資料產生，供討論與規劃參考，非稅務簽證或代理申報；實際申報請以國稅局核定為準。</p></section>`;
  $('report').innerHTML=html}
 
 /* ---------- events ---------- */
-function sync(){S.demo=false;$('demoTag').style.display='none';save();render()}
+function sync(){DATAV++;S.demo=false;$('demoTag').style.display='none';save();render()}
 document.addEventListener('input',e=>{const t=e.target;
- if(t.dataset.tx){const k=t.dataset.tx;S.tax[k]=t.type==='checkbox'?t.checked:(t.value.trim()===''&&['sal0','sal1','mort','nw0','children','div0','div1','ov0','ov1','freq0','rent0','ins','insN','rentPaid','med','don','spouse'].includes(k)?'':num(t.value));sync();return}
+ if(t.dataset.tx){const k=t.dataset.tx;S.tax[k]=t.type==='checkbox'?t.checked:(t.value.trim()===''&&['sal0','sal1','mort','nw0','children','div0','div1','ov0','ov1','freq0','rent0','ins','insN','rentPaid','med','don','spouse','ovTax'].includes(k)?'':num(t.value));sync();return}
  if(t.dataset.t){const r=S[t.dataset.t][+t.dataset.i],f=t.dataset.f,type=TABLES[t.dataset.t].cols.find(c=>c[0]===f)[2];
   r[f]=type==='num'?num(t.value):type==='chk'?t.checked:type==='pl'?+t.value:t.value;
   if(t.dataset.t==='pledges'&&f==='name')drawTable('rows');
@@ -901,6 +1097,21 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(
  const d=e.target.closest('[data-del]');if(d){const k=d.dataset.del,i=+d.dataset.i;S[k].splice(i,1);if(k==='pledges')S.rows.forEach(r=>{if(+r.pl===i)r.pl=-1;else if(+r.pl>i)r.pl=+r.pl-1});drawTable(k);if(k==='pledges')drawTable('rows');sync()}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-report]')){renderReport();setTimeout(()=>{try{window.print()}catch(err){alert('請用瀏覽器選單的「列印」，目的地選「另存為 PDF」。')}},60)}});
 $('reFromAsset').addEventListener('change',e=>{const a=S.assets[+e.target.value];if(!a)return;S.reTx.push({...clone(TABLES.reTx.blank),name:a.name||a.type,price:num(a.amt),self:a.type==='自住房屋'});drawTable('reTx');sync();e.target.value=''});
+$('ovFile').addEventListener('change',e=>{if(e.target.files.length)ovsImport(e.target.files).then(()=>{e.target.value=''})});
+$('ovMethod').addEventListener('change',e=>{ovsS().method=e.target.value;sync()});
+$('ovManualBtn').onclick=()=>{const b=$('ovManual');b.style.display=b.style.display==='block'?'none':'block';if(!$('omY').value)$('omY').value=new Date().getFullYear()};
+$('omSave').onclick=()=>{ovsS().manual.push({year:num($('omY').value)||new Date().getFullYear(),owner:+$('omO').value,gain:num($('omG').value),div:num($('omD').value),int:num($('omI').value),tax:num($('omT').value)});['omG','omD','omI','omT'].forEach(i=>$(i).value='');$('ovManual').style.display='none';loadFX();sync()};
+document.addEventListener('click',e=>{const d=e.target.closest('[data-ovdel]');if(d){if(confirm('刪除這個帳戶的所有匯入資料？')){ovsS().accts.splice(+d.dataset.ovdel,1);sync()}return}const m=e.target.closest('[data-ovmdel]');if(m){ovsS().manual.splice(+m.dataset.ovmdel,1);sync()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.ovpx!=null){ovsS().px[t.dataset.ovpx]=t.value.trim()===''?'':num(t.value);sync()}});
+function drawProf(){$('advBar').style.display=PROF.on?'flex':'none';$('bAdvMode').setAttribute('aria-pressed',PROF.on);$('profSel').innerHTML=PROF.list.map(p=>`<option value="${p.id}"${p.id===PROF.cur?' selected':''}>${esc(p.name)}</option>`).join('');const A=advGet();document.querySelectorAll('[data-adv]').forEach(e=>e.value=A[e.dataset.adv]||'')}
+function switchProf(id){save();PROF.cur=id;saveProf();let n=null;try{n=JSON.parse(localStorage.getItem(dataKey(id))||'null')}catch(e){}S=n&&n.rows?{...clone(BLANK),...n}:clone(BLANK);DATAV++;drawProf();fillList();drawAll();render()}
+$('bAdvMode').onclick=()=>{PROF.on=!PROF.on;saveProf();drawProf()};
+$('profSel').onchange=e=>switchProf(e.target.value);
+$('profNew').onclick=()=>{const n=prompt('客戶名稱（例如：王先生家庭）');if(!n)return;const id='c'+Date.now().toString(36);PROF.list.push({id,name:n.trim()});switchProf(id)};
+$('profRen').onclick=()=>{const p=PROF.list.find(x=>x.id===PROF.cur);const n=prompt('新的名稱',p.name);if(n){p.name=n.trim();saveProf();drawProf()}};
+$('profDel').onclick=()=>{if(PROF.cur==='me'){alert('「我自己」不能刪除。');return}const p=PROF.list.find(x=>x.id===PROF.cur);if(!confirm(`刪除「${p.name}」的所有資料？這個動作無法復原。`))return;try{localStorage.removeItem(dataKey(p.id))}catch(e){}PROF.list=PROF.list.filter(x=>x.id!==p.id);PROF.cur='me';saveProf();let n=null;try{n=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}S=n&&n.rows?{...clone(BLANK),...n}:clone(BLANK);DATAV++;drawProf();fillList();drawAll();render()};
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.adv;if(k){const A=advGet();A[k]=e.target.value;try{localStorage.setItem(AKEY,JSON.stringify(A))}catch(err){}}});
+drawProf();
 $('bDemo').onclick=()=>{S=clone(DEMO);drawAll();save();render()};
 $('bClear').onclick=()=>{S=clone(BLANK);drawAll();save();render()};
 $('bCopy').onclick=async()=>{const txt=JSON.stringify({v:1,S,custom});$('bk').style.display='block';try{await navigator.clipboard.writeText(txt);$('bkText').value='';$('bkMsg').textContent='已複製到剪貼簿，請貼到記事本或雲端筆記保存。'}catch(err){$('bkText').value=txt;$('bkText').select();$('bkMsg').textContent='瀏覽器不允許自動複製，請手動複製上方文字保存。'}};
